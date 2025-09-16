@@ -1,0 +1,163 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{titlesec}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{setspace}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{float}
+% \usepackage[tmargin=1in,bmargin=1in]{geometry}
+
+\newlength{\lmarginparwidth}\setlength{\lmarginparwidth}{1in}
+\newlength{\thinrulethickness}\setlength{\thinrulethickness}{.5pt}
+\newlength{\thickrulethickness}\setlength{\thickrulethickness}{5pt}
+
+\titleformat{\section}[block]
+    {\normalfont\large\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesection}}
+    {0pt}
+    {}
+
+\titleformat{\subsection}[block]
+    {\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesubsection}}
+    {0pt}
+    {}
+\titlespacing*{\section}{-\lmarginparwidth}{*3}{*2}
+\titlespacing*{\subsection}{-\lmarginparwidth}{3.25ex plus 1ex minus .2ex}{0pt} % 调整间距
+
+
+\renewcommand{\thesubsection}{\alph{subsection}.}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% \setstretch{1.2}
+
+\title{Homework 7}
+\author{Zeng Guan Yang}
+\date{\today}
+
+\begin{document}
+\maketitle
+\renewcommand{\thesection}{16.4-\arabic{section}}
+\setcounter{section}{3}
+\section{New contracting method}
+We define the potential function
+\[
+\Phi(T) = |2(T.\textit{num}-T.\textit{size}/2)|
+\]
+and contract T by multiplying its size by $2/3$ when its load factor drops below $1/3$.
+
+Let $\hat{c_i}$ be the amortized cost of the $i$-th operation, and let $c_i$ be the actual cost of the $i$-th operation. We have:
+\begin{align*}
+\hat{c_i} &= c_i + \Phi(T_i) - \Phi(T_{i-1})
+\end{align*}
+where $T_i$ is the dynamic table after $i$-th operation.
+Let $\alpha_i$ be the load factor of $T_i$, which equals to $T_i.\textit{num}/T_i.\textit{size}$.
+When we delete an element if $\alpha_{i-1} \geq 1/2$ and $\alpha_i \geq 1/2$, then
+\[
+\begin{aligned}
+\hat{c_i} &= c_i + \Phi(T_i) - \Phi(T_{i-1}) \\
+&= 1 + |2(T_i.\textit{num}-T_i.\textit{size}/2)| - |2(T_{i-1}.\textit{num}-T_{i-1}.\textit{size}/2)| \\
+&= 1 + 2(T_i.\textit{num}-T_i.\textit{size}/2) - 2(T_{i-1}.\textit{num}-T_{i-1}.\textit{size}/2) \\
+&= 1 + 2(T_i.\textit{num}-T_{i-1}.\textit{num}) - 2(T_i.\textit{size}/2-T_{i-1}.\textit{size}/2) \\
+&= 1 - 2*1 = -1 \\
+\end{aligned}
+\]
+When we delete an element if $\alpha_{i-1} \geq 1/2$ and $\alpha_i < 1/2$, then
+\[
+\begin{aligned}
+\hat{c_i} &= c_i + \Phi(T_i) - \Phi(T_{i-1}) \\
+&= 1 + |2(T_i.\textit{num}-T_i.\textit{size}/2)| - |2(T_{i-1}.\textit{num}-T_{i-1}.\textit{size}/2)| \\
+&= 1 - 2(T_i.\textit{num}-T_i.\textit{size}/2) - 2(T_{i-1}.\textit{num}-T_{i-1}.\textit{size}/2) \\
+&= 1 + 2T_{i-1}.\textit{size} - 4T_{i-1}.\textit{num} + 2\\
+&= 3 + 2T_{i-1}.\textit{size} - 4\alpha_{i-1}T_{i-1}.\textit{size} \\
+&\leq 3 + 2T_{i-1}.\textit{size} - 4(1/2)T_{i-1}.\textit{size} \\
+&= 3\\
+\end{aligned}
+\]
+When we delete an element if $1/2\geq \alpha_{i-1} \geq 1/3$ and $\alpha_i \geq 1/3$, then
+\[
+\begin{aligned}
+\hat{c_i} &= c_i + \Phi(T_i) - \Phi(T_{i-1}) \\
+&= 1 + |2(T_i.\textit{num}-T_i.\textit{size}/2)| - |2(T_{i-1}.\textit{num}-T_{i-1}.\textit{size}/2)| \\
+&= 1 - 2(T_i.\textit{num}-T_i.\textit{size}/2) + 2(T_{i-1}.\textit{num}-T_{i-1}.\textit{size}/2) \\
+&= 1 + 2(T_{i-1}.\textit{num}-T_i.\textit{num}) - 2(T_{i-1}.\textit{size}/2-T_i.\textit{size}/2) \\
+&= 1 + 2*1 = 3 \\
+\end{aligned}
+\]
+When we delete an element if $1/2\geq \alpha_{i-1} \geq 1/3$ and $\alpha_i < 1/3$, then
+$T_i.\textit{size}=\dfrac{2}{3}T_{i-1}.\textit{size}$, $T_i.\textit{num}=T_{i-1}.\textit{num}-1$, and
+\[
+\begin{cases}
+    T_i.\textit{num}\leq \dfrac{1}{3}T_{i-1}.\textit{size} \\
+    T_{i-1}.\textit{num} \geq \dfrac{1}{3}T_{i-1}.\textit{size} \\
+\end{cases}
+\]
+Hence, we have
+\[
+\begin{aligned}
+\hat{c_i} &= c_i + \Phi(T_i) - \Phi(T_{i-1}) \\
+&= T_{i-1}.\textit{num} + |2(T_i.\textit{num}-T_i.\textit{size}/2)| - |2(T_{i-1}.\textit{num}-T_{i-1}.\textit{size}/2)| \\
+&= T_{i-1}.\textit{num} - 2(T_i.\textit{num}-T_i.\textit{size}/2) + 2(T_{i-1}.\textit{num}-T_{i-1}.\textit{size}/2) \\
+&= T_{i-1}.\textit{num} - 2(T_i.\textit{num}-T_{i-1}.\textit{num}) + T_i.\textit{size} - T_{i-1}.\textit{size} \\
+&= 3 + T_i.\textit{num} - 1/3T_{i-1}.\textit{size}\\
+&\leq 3\\
+\end{aligned}
+\]
+Therefore, we have $\hat{c_i} \leq 3$ for all cases, which means the amortized cost is bounded above by a constant.
+
+
+\renewcommand{\thesection}{16-\arabic{section}}
+\setcounter{section}{1}
+\section{Making binary search dynamic}
+\subsection{\textsc{Search}}
+Since elements in different arrays bear no particular relationship to each other,
+we need to go through each arrays to find the target element.
+Since each array has been sorted, for array $A_i$, we can use binary search to find the target element, which takes $O(\log 2^i) = O(i)$ time.
+Since there are $\lceil\log(n+1)\rceil$ arrays, in worst case, we need to search all arrays with the time complexity:
+\[
+O\left(\sum_{i=0}^{\lceil\log(n+1)\rceil-1} i\right) = O(\log^2 n)
+\]
+
+\subsection{\textsc{Insert}}
+Insert the new element into $A_0$. If array $A_i$ overflows, i.e. $|A_i|>2^i$,
+extract all elements and insert them into $A_{i+1}$ until no overflow occurs.
+Since elements in each array are sorted, when overflow occurs, if $A_{i+1}$ is empty, the time complexity of insertion is $O(2^{i+1})$;
+if $A_{i+1}$ is full, the time complexity of insertion is $O(2^{i+2})$, which is essentially equivalent to merging two sorted arrays with both size $2^{i+1}$.
+
+In the worst case, we need to merge all arrays, which takes the time complexity\footnote{$i$ starts from -1 just to include the time of the first insertion of the new element into $A_0$}:
+\[
+\begin{aligned}
+&\sum_{i=-1}^{\lceil\log(n+1)\rceil-2} O(2^{i+2})+O(2^{\lceil\log(n+1)\rceil-1+1}) \\
+&=O\left(2^{\lceil\log(n+1)\rceil+1}\right)+O\left(2^{\lceil\log(n+1)\rceil}\right)\\
+&=O(n)\\
+\end{aligned}
+\]
+
+In the amortized case, we charge an amortized cost of $\hat{c_i}=k$ for the $i$-th insertion,
+and $1$ for insertion into $A_0$, the rest of the cost is stored for later merge operations and will be paid with $1$ per merge operation.
+Since there are only $k$ arrays, each element will be merged at most $k$ times, and credits will never go negative.
+Therefore, the amortized cost of insertion is $O(k)$, which is $O(\log n)$.
+
+\subsection{\textsc{Delete}}
+Suppose we have already located the element to delete.
+Let $n_i$ be the first $1$ bit in the binary representation of $n$.
+If the element is in $A_j$ where $j>i$, swap the element with an appropriate element in $A_i$ while keeping the orderliness of $A_j$, which can be done in $O(\log 2^i)=O(i)$ time by binary search.
+Then we can delete the element from $A_i$ and split $A_i$ into $A_0, A_1, \ldots, A_{i-1}$.
+Since the elements in $A_i$ are sorted, this operation takes $O(2^i)$ time.
+
+In the worst case, $i=k-1$, the time complexity of deletion is $O(2^{k-1})=O(n)$.
+
+In the amortized case, which is similar to the insertion case, each element is involved in at most $k$ deletion operations.
+If we charged an amortized cost of $k$ for each element before for deletion, credits will never go negative.
+Therefore, the amortized cost of deletion is $O(k)$, which is $O(\log n)$.
+
+\end{document}

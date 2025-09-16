@@ -1,0 +1,140 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{hyperref}
+\usepackage{tablefootnote}
+\usepackage[left=1.5in,right=1.5in,top=1in,bottom=1in]{geometry}
+
+\graphicspath{{./figures/}}
+
+\title{\bfseries Serial and Parallel Matrix Multiplication Report}
+\author{Zeng Guan Yang}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Serial}
+It is a straightforward implementation of matrix multiplication using three nested loops.
+The time complexity is \(\Theta(n^3)\), where \(n\) is the dimension of the square matrices.
+\begin{algorithm}[H]
+\caption{Serial Matrix Multiplication Algorithm}
+\begin{algorithmic}[1]
+    \Function{MatrixMultiply}{$A, B$}
+    \State let $C$ be a new matrix of size \(n \times n\)
+    \For{$i = 0$ to $n-1$}
+        \For{$j = 0$ to $n-1$}
+            \State $C[i][j] = 0$
+            \For{$k = 0$ to $n-1$}
+                \State $C[i][j] = C[i][j] + A[i][k] \times B[k][j]$
+            \EndFor
+        \EndFor
+    \EndFor
+    \State \Return $C$
+    \EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\section{Parallel}
+The two outer loops will not interfere with $C[i][j]$ and thus can be parallelized.
+But the inner loop must be executed sequentially.
+\begin{algorithm}[H]
+    \caption{Parallel Matrix Multiplication Algorithm}
+    \begin{algorithmic}[1]
+        \Function{ParallelMatrixMultiply}{$A, B$}
+        \State let $C$ be a new matrix of size \(n \times n\)
+        \State \textbf{parallel for} $i = 0$ to $n-1$ \textbf{do}
+        \State \quad \textbf{parallel for} $j = 0$ to $n-1$ \textbf{do}
+        \State \quad \quad $C[i][j] = 0$
+        \State \quad \quad \textbf{for} $k = 0$ to $n-1$ \textbf{do}
+        \State \quad \quad \quad $C[i][j] = C[i][j] + A[i][k] \times B[k][j]$
+        \State \quad \quad \textbf{end for}
+        \State \quad \textbf{end for}
+        \State \textbf{end for}
+        \State \Return $C$
+        \EndFunction
+\end{algorithmic}               
+\end{algorithm}
+Therefore, $T_1 = \Theta(n^3)$ and $T_\infty = \Theta(n)$.
+The parallelism is $T_1 / T_\infty = \Theta(n^2)$.
+
+In experiments, we used OpenMP to parallelize the outer two loops.
+\texttt{\#pragma omp parallel for} is used to parallelize one single loop,
+and \texttt{collapse(2)} is used to parallelize the two outer loops together.
+
+\section{Performance Results}
+We tested different matrix sizes from $10\times 10$ to $10000\times10000$ with exponential growth.
+Additionally, we tested the performance on GPU using CUDA.
+However, we left out the test of serial matrix multiplication for large matrices due to its long execution time.
+
+The results are shown in Figure \ref{fig:performance}.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{../bin/overview.png}
+    \caption{Performance of Serial, Parallel(OpenMP) and CUDA Matrix Multiplication}
+    \label{fig:performance}
+\end{figure}
+We can see that that the parallel implementation using OpenMP is significantly faster than the serial implementation,
+especially for larger matrices.
+CUDA implementation performs excellently when the matrix size is large enough, otherwise it is slower than OpenMP due to allocation overhead.
+
+When the serial execution time is not zero, the speedup is as follows:
+\begin{table}[H]
+    \centering
+    \setlength{\tabcolsep}{10pt}
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{ccc}
+        \toprule
+        Matrix Size & OpenMP Speedup & CUDA Speedup \\
+        \midrule
+        $100\times 100$ & 3.00 & 0.03 \\
+        $1000\times 1000$ & 20.73 & 12.71 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Speedup of OpenMP and CUDA Implementations}
+    \label{tab:speedup}
+\end{table}
+We can choose the parallel implementation using OpenMP for smaller matrices, which is also simple to implement.
+While for larger matrices, we can use the CUDA implementation to achieve better performance.
+
+\newpage
+\appendix
+\section*{\centering\LARGE\textsc{\appendixname}}
+\section{Test Environment}
+\begin{itemize}
+    \item OS: Ubuntu 22.04 LTS x86\_64
+    \item CPU: 30 vCPU Intel(R) Xeon(R) Platinum 8352V CPU @ 2.10GHz
+    \item GPU: NVIDIA RTX 5090(32 GB)
+    \item Memory: 120 GB
+    \item Editor: Visual Studio Code
+    \item Main Libraries:
+    \subitem Python: numpy, matplotlib, pandas
+    \subitem C++: OpenMP, CUDA 12.4
+    \item Compiler:
+    \subitem g++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0
+    \subitem nvcc (NVIDIA 570.124.04)
+    \subitem Python 3.12.3 with Conda 25.5.1
+\end{itemize}
+\section{Source Code}
+Please refer to the attached source code for the implementation details.
+
+\newpage
+\renewcommand{\refname}{\centering\LARGE\textsc{References}}
+
+\bibliographystyle{ieeetr} % 使用 IEEE 风格
+\bibliography{Report.bib} % 加载 .bib 文件
+\end{document}

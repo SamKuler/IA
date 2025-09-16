@@ -1,0 +1,93 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{titlesec}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{setspace}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+% \usepackage[tmargin=1in,bmargin=1in]{geometry}
+
+\newlength{\lmarginparwidth}\setlength{\lmarginparwidth}{1in}
+\newlength{\thinrulethickness}\setlength{\thinrulethickness}{.5pt}
+\newlength{\thickrulethickness}\setlength{\thickrulethickness}{5pt}
+
+\titleformat{\section}[block]
+    {\normalfont\large\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesection}}
+    {0pt}
+    {}
+
+\titleformat{\subsection}[runin]
+    {\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesubsection}}
+    {0pt}
+    {}
+\titlespacing*{\section}{-\lmarginparwidth}{*3}{*2}
+\titlespacing*{\subsection}{-\lmarginparwidth}{3.25ex plus 1ex minus .2ex}{0pt} % 调整间距
+
+\renewcommand{\thesubsection}{\alph{subsection}.}
+
+% \setstretch{1.2}
+
+\title{Homework 5}
+\author{Zeng Guan Yang}
+\date{\today}
+
+\begin{document}
+\maketitle
+\renewcommand{\thesection}{14.5-\arabic{section}}
+\setcounter{section}{3}
+\section{Optimal-BST Procedure}
+Since the optimal binary search tree satisfies $root[i,j-1]\leq root[i,j] \leq root[i+1,j]$,
+we do not need to check all node positions in the range $[i,j]$ for the root of the subtree $T[i,j]$.
+The revised algorithm is as follows:
+\begin{algorithm}[H]
+\caption{Optimal-BST-Revised}
+\begin{algorithmic}[1]
+\Function{Optimal-BST-Revised}{$p,q,n$}
+\State let $e[1..n+1,0..n], w[1..n+1,0..n]$ and $root[1..n,1..n]$ be new tables
+\For{$i=1$ to $n+1$}
+    \State $e[i,i-1]=q_{i-1}$
+    \State $w[i,i-1]=q_{i-1}$
+\EndFor
+\For{$l=1$ to $n$}
+    \For{$i=1$ to $n-l+1$}
+        \State $j=i+l-1$
+        \State $e[i,j]=\infty$
+        \State $w[i,j] \gets w[i,j-1] + p_j + q_j$
+        \For{$r=r[i,j-1]$ to $r[i+1,j]$}
+            \State $t=e[i,r-1] + e[r+1,j] + w[i,j]$
+            \If {$t < e[i,j]$}
+                \State $e[i,j]=t$
+                \State $root[i,j]=r$
+            \EndIf
+        \EndFor
+    \EndFor
+\EndFor
+\State \Return $e$ and $root$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+As we changed the range of $r$ from $[i,j]$ to $[r[i,j-1], r[i+1,j]]$,
+for a given $l$, $i$, the loop at line 12 will be excuted at $r[i+1,i+l-1]-r[i,i+l-2]$ times.
+For the next loop, it will be excuted at $r[i+1+1,i+1+l-1]-r[i+1,i+1+l-2]=r[i+2,i+l]-r[i+1,i+l-1]$ times.
+If we add this up, we can get the total number of excution times of the loop at line 8 will be $r[n-l+2,n]-r[1,l-1]$, which is $\Theta(n)$.
+Therefore, the total time complexity of the algorithm is reduced to $\Theta(n^2)$.
+
+\renewcommand{\thesection}{14-\arabic{section}}
+\setcounter{section}{4}
+\section{Image Compression by Seam Carving}
+\subsection{}
+Since $n>1$, for a given row, each pixel has at least two pixels selectable from the next row.
+Thus the number of total possible seams is bounded by $2^m$.
+\subsection{}
+Using backward seam. Please refer to the report.
+
+
+
+
+\end{document}

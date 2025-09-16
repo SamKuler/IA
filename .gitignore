@@ -1,0 +1,8 @@
+*.bbl
+*.aux
+*.log
+*.out
+*.toc
+*.gz
+*.zip
+.vscode/

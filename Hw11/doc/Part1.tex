@@ -1,0 +1,126 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{titlesec}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{setspace}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{float}
+% \usepackage[tmargin=1in,bmargin=1in]{geometry}
+
+\newlength{\lmarginparwidth}\setlength{\lmarginparwidth}{1in}
+\newlength{\thinrulethickness}\setlength{\thinrulethickness}{.5pt}
+\newlength{\thickrulethickness}\setlength{\thickrulethickness}{5pt}
+
+\titleformat{\section}[block]
+    {\normalfont\large\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesection}}
+    {0pt}
+    {}
+
+\titleformat{\subsection}[runin]
+    {\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesubsection}}
+    {0pt}
+    {}
+\titlespacing*{\section}{-\lmarginparwidth}{*3}{*2}
+\titlespacing*{\subsection}{-\lmarginparwidth}{3.25ex plus 1ex minus .2ex}{0pt} % 调整间距
+
+
+\renewcommand{\thesubsection}{\alph{subsection}.}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\renewcommand{\proofname}{\textbf{Proof}}
+\renewcommand{\qedsymbol}{\hfill$\blacksquare$}
+
+
+% \setstretch{1.2}
+
+\title{Homework 11}
+\author{Zeng Guan Yang}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\renewcommand{\thesection}{26-\arabic{section}}
+\setcounter{section}{1}
+\section{Avoiding a temporary matrix in recursive matrix multiplication}
+The original \textsc{P-Matrix-Multiply-Recursive$(A,B,C,n)$} algorithm is as follows:
+\begin{algorithm}[H]
+\caption{\textsc{P-Matrix-Multiply-Recursive$(A,B,C,n)$}}
+\begin{algorithmic}[1]
+\If{$n == 1$}
+    \State $c_{11} = c_{11} + a_{11} \cdot b_{11}$
+    \State \Return
+\EndIf
+\State let $D$ be a new $n \times n$ matrix
+\State \textbf{parallel for} $i = 1$ to $n$
+\State \quad\textbf{parallel for} $j = 1$ to $n$
+\State \quad\quad $d_{ij} = 0$
+\State partition $A, B, C,$  and $D$ into $n/2 \times n/2$ submatrices
+\State \quad $A_{11}, A_{12}, A_{21}, A_{22}; B_{11}, B_{12}, B_{21}, B_{22}; C_{11}, C_{12}, C_{21}, C_{22};$
+\State \quad and $D_{11}, D_{12}, D_{21}, D_{22};$ respectively
+\State \textbf{spawn} P-MATRIX-MULTIPLY-RECURSIVE($A_{11}, B_{11}, C_{11}, n/2$)
+\State \textbf{spawn} P-MATRIX-MULTIPLY-RECURSIVE($A_{11}, B_{12}, C_{12}, n/2$)
+\State \textbf{spawn} P-MATRIX-MULTIPLY-RECURSIVE($A_{21}, B_{11}, C_{21}, n/2$)
+\State \textbf{spawn} P-MATRIX-MULTIPLY-RECURSIVE($A_{21}, B_{12}, C_{22}, n/2$)
+\State \textbf{spawn} P-MATRIX-MULTIPLY-RECURSIVE($A_{12}, B_{21}, D_{11}, n/2$)
+\State \textbf{spawn} P-MATRIX-MULTIPLY-RECURSIVE($A_{12}, B_{22}, D_{12}, n/2$)
+\State \textbf{spawn} P-MATRIX-MULTIPLY-RECURSIVE($A_{22}, B_{21}, D_{21}, n/2$)
+\State \textbf{spawn} P-MATRIX-MULTIPLY-RECURSIVE($A_{22}, B_{22}, D_{22}, n/2$)
+\State \textbf{sync}
+\State \textbf{parallel for} $i = 1$ to $n$
+\State \quad \textbf{parallel for} $j = 1$ to $n$
+\State \quad \quad $c_{ij} = c_{ij} + d_{ij}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{}
+To avoid the temporary matrix $D$, we can just update the matrix $C$ by ensuring each addition will be done before the next operation.
+Since $d_{ij}$ is the value needed to be added to $c_{ij}$,
+we can ensure the value change of $c_{ij}$ by \emph{sync} after the original recursive calls related to $C$.
+And change the recursive calls related to $D$ to directly update $C$.
+The modified algorithm is as follows:
+\begin{algorithm}[H]
+\caption{\textsc{P-Matrix-Multiply-Recursive$(A,B,C,n)$ (Modified)}}
+\begin{algorithmic}[1]
+\If{$n == 1$}
+    \State $c_{11} = c_{11} + a_{11} \cdot b_{11}$
+    \State \Return
+\EndIf
+\State partition $A, B, C$ into $n/2 \times n/2$ submatrices
+\State \quad $A_{11}, A_{12}, A_{21}, A_{22}; B_{11}, B_{12}, B_{21}, B_{22}; C_{11}, C_{12}, C_{21}, C_{22};$ respectively
+\State \textbf{spawn} P-MATRIX-MULTIPLY-RECURSIVE($A_{11}, B_{11}, C_{11}, n/2$)
+\State \textbf{spawn} P-MATRIX-MULTIPLY-RECURSIVE($A_{11}, B_{12}, C_{12}, n/2$)
+\State \textbf{spawn} P-MATRIX-MULTIPLY-RECURSIVE($A_{21}, B_{11}, C_{21}, n/2$)
+\State \textbf{spawn} P-MATRIX-MULTIPLY-RECURSIVE($A_{21}, B_{12}, C_{22}, n/2$)
+\State \textbf{sync}
+\State \textbf{spawn} P-MATRIX-MULTIPLY-RECURSIVE($A_{12}, B_{21}, C_{11}, n/2$)
+\State \textbf{spawn} P-MATRIX-MULTIPLY-RECURSIVE($A_{12}, B_{22}, C_{12}, n/2$)
+\State \textbf{spawn} P-MATRIX-MULTIPLY-RECURSIVE($A_{22}, B_{21}, C_{21}, n/2$)
+\State \textbf{spawn} P-MATRIX-MULTIPLY-RECURSIVE($A_{22}, B_{22}, C_{22}, n/2$)
+\State \textbf{sync}
+\end{algorithmic}
+\end{algorithm}
+The addition will take $\Theta(n^2)$ time, therefore we have:
+$T_1(n)=8T_1(n/2) + \Theta(n^2)$.
+Using the Master Theorem, $\log_2 8 = 3$, we have $T_1(n) = \Theta(n^3)$.
+\subsection{}
+$T_1(n)=\Theta(n^3)$, and
+$T_\infty(n)=2T_\infty(n/2) + \Theta(1)$.
+Using the Master Theorem, $\log_2 2 = 1$, we have $T_\infty(n) = \Theta(n)$.
+\subsection{}
+The parallelism of the modified algorithm is $P = \frac{T_1(n)}{T_\infty(n)} = \frac{\Theta(n^3)}{\Theta(n)} = \Theta(n^2)$.
+For a given $1000\times 1000$ matrix, it is around $P = 1000^2 = 1,000,000$.
+The original algorithm has a parallelism of $P = \Theta(n^3/\log^2 n) \approx 1000^3 / \log^2 1000 \approx 10,000,000$.
+Therefore, the modified algorithm has a lower parallelism than the original algorithm, but it avoids the space overhead of the temporary matrix $D$ which is around $1000^2 = 1,000,000$ elements.
+
+\end{document}

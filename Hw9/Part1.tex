@@ -1,0 +1,229 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{titlesec}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{setspace}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{float}
+% \usepackage[tmargin=1in,bmargin=1in]{geometry}
+
+\newlength{\lmarginparwidth}\setlength{\lmarginparwidth}{1in}
+\newlength{\thinrulethickness}\setlength{\thinrulethickness}{.5pt}
+\newlength{\thickrulethickness}\setlength{\thickrulethickness}{5pt}
+
+\titleformat{\section}[block]
+    {\normalfont\large\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesection}}
+    {0pt}
+    {}
+
+\titleformat{\subsection}[runin]
+    {\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesubsection}}
+    {0pt}
+    {}
+\titlespacing*{\section}{-\lmarginparwidth}{*3}{*2}
+\titlespacing*{\subsection}{-\lmarginparwidth}{3.25ex plus 1ex minus .2ex}{0pt} % 调整间距
+
+
+\renewcommand{\thesubsection}{\alph{subsection}.}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\renewcommand{\proofname}{\textbf{Proof}}
+
+% \setstretch{1.2}
+
+\title{Homework 9}
+\author{Zeng Guan Yang}
+\date{\today}
+
+\begin{document}
+\maketitle
+\renewcommand{\thesection}{34.5-\arabic{section}}
+\setcounter{section}{6}
+\section{The longest-simple-cycle(LSC) problem}
+We can formulate the related decision problem as follows:
+\begin{quote}
+    Given a graph $G = (V, E)$, and a positive integer $k$, 
+    does there exist a simple cycle $C$ in $G$ such that $|C| \geq k$?
+\end{quote}
+
+Then we show that the decision problem of LSC is NP-complete by reducing from the Hamiltonian cycle problem.
+
+Firstly, given a simple cycle $C$ (a sequence of vertices),
+we can verify whether $C$ is a cycle in $G$ (the start and the end vertex are the same, and all vertices in $C$ are distinct except for the start and end vertex, and the edges in $C$ are all in $E$)
+and whether $|C| \geq k$ in polynomial time. Therefore, the decision problem is in NP.
+
+Secondly, Hamiltonian cycle problem is NP-complete, which is:
+\begin{quote}
+    Given a graph $G = (V, E)$, does there exist a simple cycle of length $|V|$ in $G$?
+\end{quote}
+
+Given an instance of Hamiltonian cycle problem, we can construct an instance of LSC with $k = |V|$ and $G' = G$.
+\begin{itemize}
+    \item If $G$ has a Hamiltonian cycle, then $G'$ has a simple cycle of length at least $k$.
+    \item If $G'$ has a simple cycle of length at least $k$, then it must be a Hamiltonian cycle, because the length of the cycle is at most $|V|$.
+\end{itemize}
+Thus, we can reduce Hamiltonian cycle problem to the decision problem of LSC in polynomial time.
+
+Therefore, the related problem of LSC is NP-complete.
+\renewcommand{\thesection}{34-\arabic{section}}
+\setcounter{section}{0}
+\section{Independent set}
+\subsection{}
+We can formulate the related decision problem as follows:
+\begin{quote}
+    Given a graph $G = (V, E)$ and a positive integer $k$,
+    does $G$ contain an independent set of size at least $k$?
+\end{quote}
+
+Firstly, given a subset $S \subseteq V$, we can verify whether $S$ is an independent set by checking whether there is an edge between any two vertices in $S$,
+and whether $|S|=k$ in polynomial time.
+Therefore, the decision problem is in NP.
+
+Secondly, we can reduce the clique problem to the independent set problem.
+The clique problem is defined as follows:
+\begin{quote}
+    Given a graph $G = (V, E)$ and a positive integer $k$,
+    does $G$ contain a clique of size at least $k$?
+\end{quote}
+Given an instance of the clique problem, we can construct an instance of the independent set problem by taking the complement graph $G' = (V, E')$ of $G$, where $E'$ is the set of edges that are not in $E$.
+
+If $G$ has a clique of size $k$, then for any two vertices $u$ and $v$ in the clique, there is an edge between $u$ and $v$ in $G$, which means that there is no edge between $u$ and $v$ in $G'$.
+Thus, by collecting all the vertices in the clique, we can form an independent set of size $k$ in $G'$.
+Conversely, an independent set of size $k$ in $G'$ means that there exists a clique of size $k$ in $G$ with the same vertices.
+
+Therefore, we can reduce the clique problem to the independent set problem in polynomial time.
+Thus, the decision problem of independent set is NP-complete.
+\subsection{}
+Suppose the black-box subroutine is \textsc{IndependentSet}$(G, k)$, which returns true if $G$ has an independent set of size at least $k$, and false otherwise.
+
+Firstly, do a binary search on $k$ from $1$ to $|V|$ to find the maximum size $k^*$ of the independent set, which takes $O(\log |V|)$ iterations.
+Then, we do the following algorithm to find the maximum independent set $S$ of size $k^*$.
+\begin{algorithm}[H]
+    \caption{Find the maximum independent set $S$}
+    \begin{algorithmic}[1]
+        \State $S = \emptyset$, $k = k^*$, $G' = G$
+        \While{$k > 0$}
+            \For {each vertex $v \in G'$}
+                \State $G''$ is the graph $G'$ with vertex $v$ and its neighbors removed
+                \If{\textsc{IndependentSet}$(G'', k-1)$}
+                    \State $S = S \cup \{v\}$
+                    \State $G' = G''$
+                    \State $k = k - 1$
+                    \State \textbf{break}
+                \EndIf
+            \EndFor
+        \EndWhile
+        \State \Return $S$
+    \end{algorithmic}
+\end{algorithm}
+Since $k^*\leq |V|$, the running time of the second step is $O(|V|^2)$.
+Therefore, the total running time is $O(|V|^2 + \log |V|)$, which is polynomial in $|V|$ and $|E|$.
+
+\subsection{}
+If each vertex in $G$ has degree $2$, then $G$ is a collection of cycles.
+
+First we can find all cycles of $G$ in $O(|V| + |E|)$ time (considering $\alpha(n)$ is a constant) by disjoint set union.
+Then for each cycle, we can alternately select points (self loops are excluded) to form the maximum independent set in the cycle in $O(|C_i|)$ time,
+where $|C_i|$ is the number of vertices in cycle $C_i$.
+This is because any two adjacent vertices in a cycle cannot be in the independent set.
+And it is trivial to see that each cycle has an independent set of size $\lfloor \frac{|C_i|}{2} \rfloor$.
+Since there doest not exist any edges between different cycles, we can combine the independent sets of all cycles to form the maximum independent set of $G$ within $O(|V|)$ time.
+Therefore, the total running time is $O(|V| + |E|)$.
+
+\subsection{}
+First prove a theorem:
+\begin{theorem}
+In a bipartite graph $G = (V, E)$, the size of the maximum independent set plus the size of the maximum matching equals $|V|$. That is:
+\begin{equation*}
+    \alpha(G) + \nu(G) = |V|
+\end{equation*}
+where $\alpha(G)$ is the size of the maximum independent set and $\nu(G)$ is the size of the maximum matching.
+\end{theorem}
+
+\begin{proof}
+    Let $G = (L \cup R, E)$ be a bipartite graph with bipartition $L$ and $R$.
+
+First, recall that a vertex cover $C$ is a set of vertices such that every edge has at least one endpoint in $C$. An independent set $I$ is a set of vertices with no edges between them.
+
+We claim that a set $I \subseteq V$ is an independent set if and only if $V \setminus I$ is a vertex cover.
+
+($\Rightarrow$) If $I$ is independent and $(u,v) \in E$, then at least one of $u,v$ is not in $I$ (otherwise there would be an edge in $I$), so at least one of $u,v$ is in $V \setminus I$, which means that $V \setminus I$ is a vertex cover.
+
+($\Leftarrow$) If $V \setminus I$ is a vertex cover then for any edge $(u,v) \in E$, at least one of $u,v$ is in $V \setminus I$ (otherwise it would not be a vertex cover), so at least one of $u,v$ is not in $I$.
+Thus, $I$ is independent.
+
+By König's theorem, in a bipartite graph:
+\begin{equation*}
+    \nu(G) = \tau(G)
+\end{equation*}
+where $\tau(G)$ is the size of the minimum vertex cover.
+
+Since the maximum independent set is the complement of the minimum vertex cover:
+\begin{align*}
+    \alpha(G) &= |V| - \tau(G) \\
+    \nu(G) &= \tau(G)
+\end{align*}
+
+Therefore: $\alpha(G) + \nu(G) = |V|$.
+\end{proof}
+
+We can use the following algorithm to find the maximum independent set in a bipartite graph $G$:
+\begin{algorithm}[H]
+    \caption{Find the maximum independent set in a bipartite graph $G$}
+    \begin{algorithmic}[1]
+        \State Find a maximum matching $M$ in $G$ using the Hopcroft-Karp algorithm
+        \State Construct the residual directed graph $G'$:
+        \For {each edge $(u,v) \in E$ with $u \in L$, $v \in R$}
+            \If{$(u,v) \in M$}
+                \State add directed edge $v \to u$
+            \Else
+                \State add directed edge $u \to v$
+            \EndIf
+        \EndFor
+        \State Let $U = \{u \in L : u$ is unmatched in $M\}$
+        \State Let $Z = $ all vertices reachable from $U$ in $G'$ (including $U$ itself)
+        \State Construct minimum vertex cover $C$:
+        \State $C = (L - Z) \cup (R \cap Z)$
+        \State Return $I = V - C$ as the maximum independent set
+    \end{algorithmic}
+\end{algorithm}
+
+\paragraph{Correctness of the Algorithm}
+\begin{lemma}
+The set $C = (L \setminus Z) \cup (R \cap Z)$ is a vertex cover of size $|M|$.
+\end{lemma}
+\begin{proof}
+Every matched edge has exactly one endpoint in $C$ (the one not in $Z$ if from $L$, the one in $Z$ if from $R$).
+Every unmatched edge $(u,v)$ with $u \in L, v \in R$:
+If $u \in Z$, then $v \in Z$ (by construction of $G'$), so $v \in C$.
+If $u \notin Z$, then $u \in C$.
+Therefore $C$ is a vertex cover and $|C| = |M|$ (each matched edge contributes exactly one vertex to $C$).
+\end{proof}
+\begin{lemma}
+The set $C$ is a minimum vertex cover.
+\end{lemma}
+\begin{proof}
+By König's theorem, the minimum vertex cover has size $\nu(G) = |M|$. Since $|C| = |M|$, $C$ is minimum.
+\end{proof}
+According to the theorem 1, we have the returned set $I = V - C$ is a maximum independent set, ensuring the correctness of the algorithm.
+
+\paragraph{Time Complexity Analysis}
+\begin{itemize}
+    \item Finding a maximum matching $M$ in $G$ using the Hopcroft-Karp algorithm takes $O(|E|\sqrt{|V|})$ time.
+    \item Constructing the residual directed graph $G'$ takes $O(|E|)$ time.
+    \item Finding reachable vertices $Z$ from unmatched vertices in $L$ using BFS/DFS takes $O(|V| + |E|)$ time.
+    \item Constructing the vertex cover and independent set takes $O(|V|)$ time.
+\end{itemize}
+Therefore, the total time complexity is: $O(|E|\sqrt{|V|})$
+\end{document}

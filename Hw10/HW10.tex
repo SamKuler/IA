@@ -1,0 +1,136 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{titlesec}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{setspace}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{float}
+% \usepackage[tmargin=1in,bmargin=1in]{geometry}
+
+\newlength{\lmarginparwidth}\setlength{\lmarginparwidth}{1in}
+\newlength{\thinrulethickness}\setlength{\thinrulethickness}{.5pt}
+\newlength{\thickrulethickness}\setlength{\thickrulethickness}{5pt}
+
+\titleformat{\section}[block]
+    {\normalfont\large\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesection}}
+    {0pt}
+    {}
+
+\titleformat{\subsection}[runin]
+    {\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesubsection}}
+    {0pt}
+    {}
+\titlespacing*{\section}{-\lmarginparwidth}{*3}{*2}
+\titlespacing*{\subsection}{-\lmarginparwidth}{3.25ex plus 1ex minus .2ex}{0pt} % 调整间距
+
+
+\renewcommand{\thesubsection}{\alph{subsection}.}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\renewcommand{\proofname}{\textbf{Proof}}
+
+% \setstretch{1.2}
+
+\title{Homework 10}
+\author{Zeng Guan Yang}
+\date{\today}
+
+\begin{document}
+\maketitle
+\renewcommand{\thesection}{35.3-\arabic{section}}
+\setcounter{section}{2}
+
+\section{\textsc{Greedy--Set--Cover} Algorithm}
+In the original algorithm, the time consumption mainly comes from finding the next set with the most covered elements. Therefore, the improved algorithm starts from here.
+First, we need to find the set with the most covered elements in the remaining sets after the selected set.
+To do this, we can use a bucket sort-like method to count the number of uncovered elements in each set in $\mathcal{F}$.
+Let $bucket[i]$ store the sets with $i$ uncovered elements.
+Then, we can iterate through the buckets from current uncovered elements count down to zero, and find the first bucket that is not empty,
+which contains the set with the most uncovered elements. And we can choose one of the sets in this bucket as the next set to add to $\mathscr{C}$.
+However, we need to update the count of uncovered elements of each set in the bucket after each selection.
+Therefore, we can use a track array with index $i$ to store those sets $i$ belongs to.
+When we select a set $A$ and add to $\mathscr{C}$, we can iterate through $A$ and find new covered element $w$, then updating those sets contains $w$ by looking up the track array, and allocate them to the new appropriate bucket.
+The algorithm can be described as follows:
+\begin{algorithm}[H]
+\caption{Greedy-Set-Cover in $O(\sum_{S \in \mathcal{F}} |S|)$ time}
+\begin{algorithmic}[1]
+\Require All elements set $X$, family of sets $\mathcal{F}$
+\Ensure Set cover $C \subseteq \mathcal{F}$ such that $\bigcup_{S \in C} S = X$
+\State $C \gets \emptyset$
+\State $uncovered \gets X$ \Comment{Use a bool array to track uncovered elements}
+\State $element\_sets[x] \gets \emptyset$ for each $x \in X$
+\For{each $S \in \mathcal{F}$}
+    \State $cover\_count[S] \gets |S|$
+    \State $element\_sets[x].\mathrm{add}(S)$ for each $x \in S$
+\EndFor
+\For{$i = 0$ to $|X|$}
+    \State $buckets[i] \gets \emptyset$
+\EndFor
+\For{each $S \in \mathcal{F}$}
+    \State $buckets[cover\_count[S]].\mathrm{add}(S)$
+\EndFor
+\State $i \gets |X|$
+\While{$uncovered \neq \emptyset$}
+    \While{$buckets[i] = \emptyset$ and $i > 0$}
+        \State $i \gets i - 1$
+    \EndWhile
+    \If{$i = 0$}
+        \State \Return $C$ \Comment{No more uncovered elements}
+    \EndIf
+    \State Select and remove a set $S$ from $buckets[i]$
+    \State $C \gets C \cup \{S\}$
+    \For{each $x \in S$}
+        \If{$x \in uncovered$}
+            \State $uncovered \gets uncovered \setminus \{x\}$
+            \For{each $S' \in element\_sets[x]$}
+                \If{$cover\_count[S'] > 0$}
+                    \State $buckets[cover\_count[S']].\mathrm{remove}(S')$
+                    \State $cover\_count[S'] \gets cover\_count[S'] - 1$
+                    \State $buckets[cover\_count[S']].\mathrm{add}(S')$
+                \EndIf
+            \EndFor
+        \EndIf
+    \EndFor
+\EndWhile
+\State \Return $C$
+\end{algorithmic}
+\end{algorithm}
+The initalization of the algorithm takes
+$O\left(|\mathcal{F}| + |X| + \sum_{S \in \mathcal{F}} |S|\right) = O\left(\sum_{S \in \mathcal{F}} |S|\right)$ time.
+The while loop will run at most $O\left(\sum_{S \in \mathcal{F}} |S|\right)$ times, since each newly covered element will be removed from the other sets, and it stops when every element in $X$ is covered.
+Therefore, the total time complexity of the algorithm is $O\left(\sum_{S \in \mathcal{F}} |S|\right)$.
+
+\renewcommand{\thesection}{35.5-\arabic{section}}
+\setcounter{section}{4}
+\section{Return subset with sum of $z^*$}
+The basic idea is keeping track of the corresponding subsets of the sums in the list, using a tuple $(s, A)$ where $s$ is the sum and $A$ is the subset that produces this sum.
+
+\begin{algorithm}[H]
+\caption{Modified APPROX-SUBSET-SUM}
+\begin{algorithmic}[1]
+\Require Set $S = \{x_1, x_2, \dots, x_n\}$, target $t$, tolerance $\epsilon$
+\Ensure A subset $A \subseteq S$ such that $\sum_{a \in A}$ is close to optimal and $\sum_{a \in A} \leq t$
+\State $L_0 \gets \{(0, \emptyset)\}$ \Comment{Each pair: (sum, subset)}
+\For{$i = 1$ to $n$}
+    \State $L' \gets \{(s + x_i, A \cup \{x_i\}) \mid (s, A) \in L_{i-1}\}$
+    \State $L_i \gets \textsc{Merge-Lists}(L_{i-1}, L')$ \Comment{Merge and keep unique sums}
+    \State $L_i \gets \textsc{TRIM}(L_i, \epsilon/2n)$ \Comment{If multiple pairs have close sums, keep one (with any subset)}
+    \State Remove from $L_i$ any pair $(s, A)$ with $s > t$
+\EndFor
+\State Let $(z^*, A^*)$ be the pair $(s,A)$ in $L_n$ with largest $s$
+\State \Return $z^*, A^*$
+\end{algorithmic}
+\end{algorithm}
+
+\end{document}

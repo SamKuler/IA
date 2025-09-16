@@ -1,0 +1,419 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{titlesec}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+
+\graphicspath{{./figures/}}
+\lstset{
+    language=Python,              % 设置语言为 Python
+    basicstyle=\ttfamily\small,   % 设置基本字体
+    keywordstyle=\color{blue},    % 关键词颜色
+    stringstyle=\color{red},      % 字符串颜色
+    commentstyle=\color{gray},    % 注释颜色
+    numbers=left,                 % 显示行号
+    numberstyle=\small\color{gray}, % 行号样式
+    frame=single,                 % 添加边框
+    breaklines=true,              % 自动换行
+    backgroundcolor=\color{gray!10}, % 设置背景颜色
+}
+
+\newcounter{problem}\setcounter{problem}{0}
+
+\newlength{\lmarginparwidth}\setlength{\lmarginparwidth}{1in}
+\newlength{\thinrulethickness}\setlength{\thinrulethickness}{.5pt}
+\newlength{\thickrulethickness}\setlength{\thickrulethickness}{5pt}
+
+\ifnum\theproblem=0
+    \renewcommand{\thesection}{\arabic{section}}
+\else
+    \renewcommand{\thesection}{\theproblem-\arabic{section}}
+\fi
+\renewcommand{\thesubsection}{\alph{subsection}.}
+
+\titleformat{\section}[block]
+    {\normalfont\large\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesection}}
+    {0pt}
+    {}
+
+\titleformat{\subsection}[runin]
+    {\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesubsection}}
+    {0pt}
+    {}
+\titlespacing*{\section}{-\lmarginparwidth}{*3}{*2}
+\titlespacing*{\subsection}{-\lmarginparwidth}{3.25ex plus 1ex minus .2ex}{0pt} % 调整间距
+
+% \setstretch{1.2}
+
+\title{Fibonacci Computation Analysis Report}
+\author{Zeng Guan Yang}
+\date{\today}
+
+\begin{document}
+\maketitle
+In this report, we analyze the time complexity between different Fibonacci computation algorithms.
+Fibonacci numbers are defined as follows:
+\[
+    F_n=
+    \begin{cases}
+        0, & \text{if } n=0\\
+        1, & \text{if } n=1\\
+        F_{n-1}+F_{n-2}, & \text{if } n\geq 2
+    \end{cases}
+\]where $F_n$ is the $n$-th Fibonacci number.
+By generating function, we can get that
+\begin{equation}
+    F_n=\frac{1}{\sqrt{5}}\left(\left(\frac{1+\sqrt{5}}{2}\right)^n-\left(\frac{1-\sqrt{5}}{2}\right)^n\right)
+\end{equation}
+
+Let $\varphi=\dfrac{1+\sqrt{5}}{2}$, $\hat{\varphi}=\dfrac{1-\sqrt{5}}{2}$, then 
+\begin{equation}
+    F_n=\frac{1}{\sqrt{5}}(\varphi^n-\hat{\varphi}^n)
+\end{equation}
+
+
+\section{Recursion}
+The recursive algorithm for Fibonacci computation is as follows:
+\begin{lstlisting}
+def fib(n):
+    if n <= 1:
+        return n
+    return fib(n-1) + fib(n-2)
+\end{lstlisting}
+Let $T(n)$ be the time complexity of the recursive algorithm for Fibonacci computation.
+We can easily get that $T(n)=T(n-1)+T(n-2)+1$. Let $S(n)=T(n)+1$, then $S(n)=S(n-1)+S(n-2)$.
+Since $S(0)=1$, $S(1)=2$, we have $S(n)=F_{n+2}$.
+Therefore, $T(n)=F_{n+2}-1=\Theta(\varphi^n)$.\\
+Space complexity is $O(n)$.
+
+\section{Iterative}
+We can find that the recursive algorithm for Fibonacci computation has a lot of redundant computation.
+To avoid this, we can use iterative algorithm to compute Fibonacci numbers. The algorithm is as follows:
+\begin{lstlisting}
+def fib(n):
+    if n <= 1:
+        return n
+    a, b = 0, 1
+    for i in range(2, n+1):
+        a, b = b, a+b
+    return b
+\end{lstlisting}
+Since it only needs to compute each Fibonacci number once, the time complexity of the iterative computation algorithm is $O(n)$.\\
+Space complexity is $O(1)$.
+
+\section{Matrix Multiplication}
+Let $F_n$ be the $n$-th Fibonacci number, then we have
+\[
+    \begin{pmatrix}
+        F_{n+1}\\
+        F_n
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        1 & 1\\
+        1 & 0
+    \end{pmatrix}
+    \begin{pmatrix}
+        F_n\\
+        F_{n-1}
+    \end{pmatrix}
+\]
+Therefore, we can also use matrix multiplication to compute Fibonacci numbers, and we have
+\[
+    \begin{pmatrix}
+        F_{n+1}\\
+        F_n
+    \end{pmatrix}
+    =
+    \begin{pmatrix}
+        1 & 1\\
+        1 & 0
+    \end{pmatrix}^n
+    \begin{pmatrix}
+        F_1\\
+        F_0
+    \end{pmatrix}
+\]
+By the fast matrix exponentiation algorithm, we can compute the $n$-th Fibonacci number in $O(\log n)$ time.
+The algorithm is as follows:
+\begin{lstlisting}
+def fib(n):
+    if n <= 1:
+    return n
+
+    def matrix_mul(A, B):
+        nrows, ncols = len(A), len(B[0])
+        result = [[0] * ncols for _ in range(nrows)]
+        for i in range(nrows):
+            for j in range(ncols):
+                for k in range(len(B)):
+                    result[i][j] += A[i][k] * B[k][j]
+        return result
+
+    a = [[1, 1], [1, 0]]
+    ans = [[1, 0], [0, 1]]
+    n = n-1
+    while n:
+        if n % 2:
+            ans = matrix_mul(ans, a)
+        a = matrix_mul(a, a)
+        n //= 2
+    return ans[0][0]
+    
+\end{lstlisting}
+Therefore, the time complexity of the matrix multiplication algorithm is $O(\log n)$.\\
+Space complexity is $O(1)$.
+
+\section{Formula Computation}
+We can use the equation (1) to compute the $n$-th Fibonacci number in $O(1)$ time and $O(1)$ space as long as the precision is sufficient enough. The algorithm is as follows:
+\begin{lstlisting}
+def fib(n):
+    if n <= 1:
+        return n
+    import decimal
+    decimal.getcontext().prec = 100
+    sqrt5 = decimal.Decimal(5).sqrt()
+    phi = decimal.Decimal((1 + sqrt5) / 2)
+    phi_ = decimal.Decimal((1 - sqrt5) / 2)
+    return int((phi**n - phi_**n) / sqrt5)
+\end{lstlisting}
+Here, we use the \href{https://docs.python.org/3/library/decimal.html}{\texttt{decimal}} module to alleviate the precision problem of floating-point numbers.
+However, it is still not accurate enough when $n$ is sufficiently large.
+But there is a another way to compute the $n$-th Fibonacci number only using integer operations.\footnote{\url{https://blog.paulhankin.net/fibonacci/}}
+The algorithm is as follows:
+\begin{lstlisting}
+def fib(n):
+    if n <= 1:
+        return n
+    n = n-1
+    return (4 << n*(3+n))//((4 << 2*n)-(2 << n)-1) & ((2 << n)-1)
+\end{lstlisting}
+However, in Python which supports variable-length integers, the time complexity of this algorithm depends on the length of the integer.
+Here, the numerator includes $O(n^2)$ shifts and thus the length of number is $O(n^2)$. The denominator includes $O(n)$ shifts and thus the length is $O(n)$.
+Since the division involves two numbers of length $O(n^2)$ and $O(n)$, the time complexity is $O(n^3)$.\footnote{The time complexity of using traditional long division is $O(n\cdot m)$, where $n$ and $m$ are the number of digits of the numerator and the denominator respectively.
+But by FFT-based division, the time complexity can be reduced to $O(n\log n)$ where $n$ is the length of the dividend.}
+And the bit operation AND is $O(n)$.
+Therefore, the time complexity of this algorithm is $O(n^3)$. And the space complexity is $O(n^2)$ decided by the length of the numerator.
+
+\section{Comparison}
+The time complexities discussed above are summarized in the following table:
+\begin{center}
+    \begin{tabular}{ccc}
+        \toprule
+        Algorithm & Time Complexity & Space Complexity\\
+        \midrule
+        Recursive & $\Theta(\varphi^n)$ & $O(n)$\\
+        Iterative & $O(n)$ & $O(1)$\\
+        Matrix Multiplication & $O(\log n)$ & $O(1)$\\
+        Formula Computation & $O(1)$ & $O(1)$\\
+        Integer Formula Computation & $O(n^3)$ & $O(n^2)$\\
+        \bottomrule
+    \end{tabular}
+\end{center}
+To visualize the time complexity differences between different algorithms, we use Python to calculate the Fibonacci sequence and counted the time, and plotted the data in the following figures.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Figure_1.png}
+    \caption{$n$ scales from 1 to 100}
+    \label{fig:1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Figure_2.png}
+    \caption{$n$ scales from 1 to 1000}
+    \label{fig:2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Figure_3.png}
+    \caption{$n$ scales from 1 to 15000}
+    \label{fig:3}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Figure_4.png}
+    \caption{$n$ scales from 1 to 200000}
+    \label{fig:4}
+\end{figure}
+We can see that the recursive algorithm has the worst time complexity. When $n$ is around 35, the recursive algorithm is already very slow, which can be seen in Figure \ref{fig:1}.
+The integer formula computation algorithm is also slow. Interestingly, there is a sudden decrease in time after around $n=4500$ as shown in Figure \ref{fig:3}.
+One possible reason is that as the number of digits to be calculated increases, Python switched its algorithm for calculating division as mentioned above.
+Formula calculation has the best theoretical complexity, but due to the limitation of calculation accuracy (even using decimal to set the precision to 100), errors begin to appear in the calculation results after $n=465$ as shown in Figure \ref{fig:2}.
+Iterative and matrix multiplication algorithms are the most efficient, which can be seen in Figure \ref{fig:4}. And still the matrix multiplication algorithm is faster than the iterative algorithm when $n$ is large enough.
+
+\newpage
+\section*{\makebox[\lmarginparwidth][l]{}\hfill \textsc{\Large Appendix}\hfill}
+\appendix
+\section{Test Environment}
+\begin{itemize}
+    \item OS: Windows 11 22631.4890
+    \item CPU: Intel Core i7-12700H
+    \item RAM: 32GB
+    \item Python: 3.12.9
+    \item Libraries: \texttt{time}, \texttt{decimal}, \texttt{matplotlib}, \texttt{pandas}, \texttt{functools}
+    \item Editor: Visual Studio Code
+\end{itemize}
+\section{Python Code for Testing}
+\begin{lstlisting}
+    import pandas as pd
+    import matplotlib.pyplot as plt
+    from functools import wraps
+    import time
+    import decimal
+    
+    results = []
+    
+    
+    def TimeRecord(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            if not hasattr(wrapper, 'is_outer_call'):
+                wrapper.is_outer_call = True
+            if wrapper.is_outer_call:
+                wrapper.is_outer_call = False
+                start = time.perf_counter_ns()
+                result = func(*args, **kwargs)
+                end = time.perf_counter_ns()
+                global results
+                results.append({
+                    'Function': func.__name__,
+                    'n': args[0],
+                    'Time(ms)': (end-start)/1e6
+                })
+                wrapper.is_outer_call = True
+                return result
+            else:
+                return func(*args, **kwargs)
+        return wrapper
+    
+    
+    @TimeRecord
+    def fib_recursive(n):
+        if n <= 1:
+            return n
+        else:
+            return fib_recursive(n-1) + fib_recursive(n-2)
+    
+    
+    @TimeRecord
+    def fib_iterative(n):
+        if n <= 1:
+            return n
+        a, b = 0, 1
+        for i in range(2, n+1):
+            a, b = b, a+b
+        return b
+    
+    
+    @TimeRecord
+    def fib_matrix(n):
+        if n <= 1:
+            return n
+    
+        def matrix_mul(A, B):
+            nrows, ncols = len(A), len(B[0])
+            result = [[0] * ncols for _ in range(nrows)]
+            for i in range(nrows):
+                for j in range(ncols):
+                    for k in range(len(B)):
+                        result[i][j] += A[i][k] * B[k][j]
+            return result
+        a = [[1, 1], [1, 0]]
+        ans = [[1, 0], [0, 1]]
+        n = n-1
+        while n:
+            if n % 2:
+                ans = matrix_mul(ans, a)
+            a = matrix_mul(a, a)
+            n //= 2
+        return ans[0][0]
+    
+    
+    @TimeRecord
+    def fib_int_formula(n):
+        if n <= 1:
+            return n
+        n = n-1
+        return (4 << n*(3+n)) // ((4 << 2*n) - (2 << n) - 1) & ((2 << n) - 1)
+    
+    
+    @TimeRecord
+    def fib_formula(n):
+        if n <= 1:
+            return n
+        decimal.getcontext().prec = 100
+        sqrt5 = decimal.Decimal(5).sqrt()
+        phi = decimal.Decimal((1 + sqrt5) / 2)
+        phi_ = decimal.Decimal((1 - sqrt5) / 2)
+        return int((phi**n - phi_**n) / sqrt5)
+    
+    
+    def Test():
+        checker = True
+        test_points = [_ for _ in range(1, 1000)] + \
+            [_ for _ in range(1000, 200001, 100)]
+        for i in test_points:
+            print(f"Calulating for n = {i}")
+            if i <= 35:
+                print(f"Recursive Calulating...")
+                fib_recursive(i)
+            print(f"Iterative Calulating...")
+            res = fib_iterative(i)
+            if checker:
+                print(f"Formula Calulating...")
+                res2 = fib_formula(i)
+                if res != res2:
+                    checker = False
+            print(f"Matrix Calulating...")
+            fib_matrix(i)
+            if i <= 12500:
+                print(f"Integer Formula Calulating...")
+                fib_int_formula(i)
+            print("-"*50)
+    
+        global results
+        df = pd.DataFrame(results)
+        df.to_csv('results.csv', index=False)
+    
+    
+    def Plot():
+        df = pd.read_csv('results.csv')
+        plt.figure(figsize=(12, 8), dpi=350)
+        plt.rcParams.update({'font.family': 'times new roman'})
+    
+        for func in df['Function'].unique():
+            df_func = df[df['Function'] == func]
+            plt.plot(df_func['n'], df_func['Time(ms)'], label=func)
+    
+        plt.title('Fibonacci Time Complexity')
+        plt.xlabel('n')
+        plt.xlim(0, 200000)
+        plt.ylabel('Time(ms)')
+        plt.ylim(0, 300)
+        plt.legend()
+        plt.show()
+    
+    
+    if __name__ == "__main__":
+        Test()
+        Plot()
+    
+\end{lstlisting}
+
+\end{document}

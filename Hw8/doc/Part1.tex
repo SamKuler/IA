@@ -1,0 +1,218 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{titlesec}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{setspace}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{float}
+% \usepackage[tmargin=1in,bmargin=1in]{geometry}
+
+\newlength{\lmarginparwidth}\setlength{\lmarginparwidth}{1in}
+\newlength{\thinrulethickness}\setlength{\thinrulethickness}{.5pt}
+\newlength{\thickrulethickness}\setlength{\thickrulethickness}{5pt}
+
+\titleformat{\section}[block]
+    {\normalfont\large\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesection}}
+    {0pt}
+    {}
+
+\titleformat{\subsection}[runin]
+    {\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesubsection}}
+    {0pt}
+    {}
+\titlespacing*{\section}{-\lmarginparwidth}{*3}{*2}
+\titlespacing*{\subsection}{-\lmarginparwidth}{3.25ex plus 1ex minus .2ex}{0pt} % 调整间距
+
+
+\renewcommand{\thesubsection}{\alph{subsection}.}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\renewcommand{\proofname}{\textbf{Proof}}
+\renewcommand{\qedsymbol}{\hfill$\blacksquare$}
+
+
+% \setstretch{1.2}
+
+\title{Homework 8}
+\author{Zeng Guan Yang}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\renewcommand{\thesection}{32.4-\arabic{section}}
+\setcounter{section}{7}
+\section{String-matching automaton computing algorithm for $\delta$}
+First we prove that $\delta(q,a)=\delta(\pi[q],a)$, if $q=m$ or $P[q+1]\neq a$, where $\pi$ is the prefix function.
+\begin{proof}
+When $q=m$ or $P[q+1]\neq a$, it means $a$ cannot be the next character of $P[1:q]$.
+By the definition of $\delta(q,a)=\sigma(P[:q]a)$, we need to find the maximum $k$ such that $P[:k]$ is a suffix of $P[:q]a$,
+which means $P[:k-1]$ is the suffix of $P[:q]$ and $P[k]=a$.
+As $a$ cannot be the next character of $P[1:q]$, we have $k\leq q$.
+Therefore, by the definition of $\pi$ which is $\pi[q]=\max\{k:k<q\land P[:k]\sqsupset P[:q]\}$,
+we have $k-1\leq\pi[q]$.
+
+On the other hand, $\delta(\pi[q],a)=\sigma(P[:\pi[q]]a)\leq \sigma(P[:q]a)=k$ as $P[:\pi[q]]\sqsupset P[:q]$.
+Since $k-1\leq\pi[q]$, $P[:k-1]\sqsupset P[:q]$ and $P[:\pi[q]]\sqsupset P[:q]$,
+we have $P[:k-1]\sqsupset P[:\pi[q]]$.
+Thus, $\sigma(P[:\pi[q]]a)\geq \sigma(P[:k-1]a)=\sigma(P[:k])=k$.
+Therefore, we have $\delta(\pi[q],a)=k=\delta(q,a)$.
+\end{proof}
+
+In other cases, we have $q<m$ and $P[q+1]=a$.
+Simply, we can see that $\delta(q,a)=q+1$.
+
+Therefore, the algorithm for computing $\delta$ is as follows:
+\begin{algorithm}[H]
+\caption{\textsc{Compute Transition Function}}
+\begin{algorithmic}[1]
+\Function{ComputeTransitionFunction}{P,m}
+\State $\pi=\Call{Compute-Prefix-Function}{P,m}$
+\For {$a\in \Sigma$}
+    \State $\delta(0,a)=0$
+\EndFor
+\State $\delta(0,P[1])=1$
+\For {$a \in \Sigma$} 
+    \For {$q=1$ to $m$}
+        \If {$q==m$ or $P[q+1]\neq a$}
+            \State $\delta(q,a)=\delta(\pi[q],a)$
+        \Else
+            \State $\delta(q,a)=q+1$
+        \EndIf
+    \EndFor
+\EndFor
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+We can see that the time complexity of the algorithm depends on line 7 to line 15, which is $O(m|\Sigma|)$.
+\renewcommand{\thesection}{32-\arabic{section}}
+\setcounter{section}{0}
+\section{String matching based on repetition factors}
+\subsection{}
+Let $x$ be a string of length $n$. Then $\pi[n]=\max\{k:k<n\land x[:k]\sqsupset x[:n]\}$.
+Let $k=n-\pi[n]$. We claim that if $k\mid n$, then $\rho(x)=\dfrac{n}{k}$, otherwise $\rho(x)=1$.
+\begin{proof}
+We consider the case $k\mid n$ first.
+\begin{enumerate}
+    \item If $\pi[n]=0$, then $\rho(x)=1=\dfrac{n}{k}$.
+    We can prove this by contradiction.
+    If $\rho(x)=r>1$, then $x$ can be divided into $r$ identical parts, and $x[:n/r]\sqsupset x[:n]$, indicating that $\pi[n]\geq n/r$, which is not zero.
+    \item If $\pi[n]>0$, since $k\mid n$ and $k\neq n$, we have $2k\leq n$, which means $2\pi[n]\geq n$.
+    Therefore, there exists an overlapping area of $x[:\pi[n]]$ and $x[n-\pi[n]+1:n]$, which is denoted as $l_0$.
+    We have $x[:\pi[n]]=x[:k]l_0$, $x[n-\pi[n]+1:n]=l_0x[n-k+1:n]$.
+    Since $x[:\pi[n]]=x[n-\pi[n]+1:n]$, we have $x[:k]=l_0[:k]$ and $x[n-k+1:n]=l_0[|l_0|-k+1:|l_0|]$.
+    
+    Similarly, if we consider $l_0$ with decomposition $l_0[:k]l_1l_0[|l_0|-k+1:|l_0|]$, we can see that $l_1$ is the overlapping area of two identical parts $l_0[:|l_0|-k]$ and $l_0[k+1:|l_0|]$.
+    We can repeat this process until we reach the base case where $l_i$ is empty. It shows us that $x[:\pi[n]]$ and $x[n-\pi[n]+1:n]$ can be decomposed into identical parts with length $k$.
+    Plus the fact that $x[:\pi[n]]$ and $x[n-\pi[n]+1:n]$ are identical, we can conclude that $x$ can be decomposed into $n/k$ identical parts.
+
+    Now we prove that there does not exist a cycle unit with shorter length than $k$ by contradiction.
+    Suppose there exists a shorter cycle unit $y$ with length $k'<k$.
+    According to the computation of $\pi$, we have $\pi[n]=\max\{k:k<n\land x[:k]\sqsupset x[:n]\}\geq n-k'>n-k$.
+    However, since we ensured the correctness of $\pi[n]$ previously, $\pi[n]$ cannot be any larger with new cycle unit $y$.
+    Therefore, $k$ is the minimum cycle unit of $x$.
+
+    In this case, we have $\rho(x)=\dfrac{n}{k}$.
+\end{enumerate}
+We have proved that if $k\mid n$, $\rho(x)=\dfrac{n}{k}$.
+Now we consider the case $k\nmid n$ and prove that $\rho(x)=1$ by contradiction.
+
+If $k\nmid n$ and $\rho(x)=r>1$, suppose $x=y^r$. Since $r>1$, we can at least be sure that $x[:|y|^{r-1}]\sqsupset x[:n]$, which means $\pi[n]\geq |y|^{r-1}$.
+If $\pi[n]$ is strictly greater than $|y|^{r-1}$, according to the previous proof (overlapping), we can know that $y[:s]=y[|y|-s+1:|y|]$ where $s=\pi[n]-|y|^{r-1}$.
+Then cycle unit $y$ can be shorter and $\rho(x)$ can be larger than $r$, which contradicts the definition of $\rho(x)$.
+Therefore, we have $\pi[n]=|y|^{r-1}$, which means $k=n-\pi[n]=n-|y|^{r-1}=|y|$, and $k\mid n$. It contradicts our assumption that $k\nmid n$.
+Thus, we have proved that if $k\nmid n$, then $\rho(x)=1$.
+
+Therefore, if $k\mid n$, then $\rho(x)=\dfrac{n}{k}$, otherwise $\rho(x)=1$.
+\end{proof}
+Then for the pattern $P[1:m]$, $\rho(P[:i])$=$\dfrac{i}{k_i}$ if $k_i\mid i$ and $\rho(P[:i])=1$ if $k_i\nmid i$, where $k_i=i-\pi[i]$.
+The time complexity of this algorithm is $O(m)$, as we only need to compute $\pi$ once and then check the divisibility of $k_i$ for each $i$.
+
+\subsection{}
+For an arbitrary binary string $x$ with length $i$ and given $r$ which satisfies $r\mid i$, the probability that $x$ repeat $r$ times is:
+\begin{equation}
+    \mathrm{P}(x\text{ repeat }r\text{ times})=\frac{2^{i/r}}{2^i}=\frac{1}{2^{i(1-1/r)}}
+\end{equation}
+This is because we can construct $x$ by choosing $x[1:r]$ and then repeating it $r$ times.
+
+Therefore, the probability of $\rho(x)\geq r$ is bounded by:
+\begin{equation*}
+\begin{aligned}
+\sum_{r'\geq r, r'\mid i}\mathrm{P}(x\text{ repeat }r'\text{ times})&=\sum_{r'\geq r,r'\mid i}\frac{1}{2^{i(1-1/r')}}\\
+&=\frac{1}{2^i}\sum_{r'\geq r,r'\mid i}2^{i/r'}\\
+&\leq \frac{1}{2^i}\sum_{k=1}^{\lfloor i/r\rfloor}2^{k}\\
+&=\frac{1}{2^i}\cdot\frac{2^{\lfloor i/r\rfloor+1}-2}{2-1}\\
+&\leq 2^{i/r+1-i}
+\end{aligned}
+\end{equation*}
+We say `bounded by' because for two cycle units with length $p$ and $q$, there could be a smaller cycle unit with length $\text{gcd}(p,q)$ but counted twice.
+
+Since $\rho^*(P)=\max\{\rho(P[:i]):1\leq i\leq m\}$, denote the event $\rho^*(P)\geq r$ as $A_r$, we have (for $r\geq 2$):
+\begin{equation*}
+\begin{aligned}
+\mathrm{P}(A_r)&\leq \sum_{i=1}^{m}\mathrm{P}(\rho(P[:i])\geq r)\\
+&\leq\sum_{i=r}^{m}2^{i/r+1-i}\\
+&=2\cdot\sum_{i=r}^{m}2^{(1/r-1)\cdot i}\\
+&=2\cdot\frac{2^{(1/r-1)\cdot r}-2^{(1/r-1)\cdot (m+1)}}{1-2^{(1/r-1)}}\\
+&\leq 2\cdot\frac{2^{(1/r-1)\cdot r}}{1-2^{(1/r-1)}}\\
+&= \frac{2^{3-r}}{2-2^{1/r}}
+\end{aligned}
+\end{equation*}
+Thus, the expected value of $\rho^*(P)$ is:
+\begin{equation*}
+\begin{aligned}
+\mathrm{E}[\rho^*(P)]&=\sum_{r=1}^{\infty}\mathrm{P}(A_r)\\
+&= 1 + \sum_{r=2}^{\infty}\mathrm{P}(A_r)\\
+&\leq 1 + \sum_{r=2}^{\infty}\frac{2^{3-r}}{2-2^{1/r}}\\
+\end{aligned}
+\end{equation*}
+Since
+\[
+\lim\limits_{r\to\infty}\frac{\frac{2^{2-r}}{2-2^{1/(r+1)}}}{\frac{2^{3-r}}{2-2^{1/r}}}
+=\lim\limits_{r\to\infty}\frac{1}{2}\cdot\frac{2-2^{1/r}}{2-2^{1/(r+1)}}
+=\frac{1}{2}
+\]
+the series $\sum_{r=2}^{\infty}\frac{2^{3-r}}{2-2^{1/r}}$ converges to a constant,
+which means $\mathrm{E}[\rho^*(P)]$ is bounded by a constant, i.e., $\mathrm{E}[\rho^*(P)]=O(1)$.
+
+\subsection{}
+The idea of the algorithm is consistent with the KMP algorithm.
+It is trivial that the ordinary matching process is correct. We focus on the case when mismatches occur.
+If $P[q+1]$ mismatches with $T[s+q+1]$,
+where $q$ is the length of the matched prefix of $P$ and $s$ is the starting position of the current matching in $T$,
+we need to shift $s$ to skip characters that still cannot match.
+Now we show that we can safely shift $s$ by $\lceil q/k\rceil$ where $k=1+\rho^*(P)$.
+Suppose there exists a legal match with shift $d$ and $1\leq d < \lceil q/k\rceil$.
+We have $P[1:q]=T[s+1:s+q]$ and $P[1:q-d]=T[s+d+1:s+q]$.
+Therefore, we have $P[1:q-d]=P[1+d:q]$, which means $P$ has the same prefix and suffix with length $q-d$.
+According to the question \textit{\textbf{b}}, we know that $d$ is the length of a cycle unit of $P[1:q]$.
+This is because we can construct a string with length $d$ and repeat it $\lceil q/d\rceil\geq k$ times to get or cover $P[1:q]$.
+Then $\rho^*(P)\geq k$, which contradicts the definition of $k=1+\rho^*(P)$.
+Therefore, we can safely shift $s$ by $\lceil q/k\rceil$.
+However, if $\lceil q/k\rceil=0$, we need to shift $s$ by $1$ to skip the current character since $q=0$.
+Also, we do not shift $s$ too much to avoid missing the next possible match.
+Therefore, the shift of $s$ by $\max\{1,\lceil q/k\rceil\}$ is correct, and by while looping through $T$,
+we can find all the occurrences of $P$ in $T$.
+
+Now we analyze the time complexity of the algorithm.
+First, we need to calculate $\rho^*(P)$, which needs to compute $\pi$ previously in $O(m)$ time.
+In the matching process, suppose successful matches occur $q$ times and mismatches or end-of-pattern occur $1$ times in a single matching.
+Let $\Delta$ be the shift after a mismatch.
+We know that $\Delta=\max\{1,\lceil q/k\rceil\}$.
+If $q<k$, we have $\Delta=1$ and $(q+1)/\Delta=q+1\leq k$.
+If $q\geq k$, we have $\Delta=\lceil q/k\rceil\geq q/k$ and $(q+1)/\Delta\leq (q+1)\cdot k/q\leq 2k$.
+The total shift (sum of $\Delta$) is $O(n)$, therefore, the comparison will be $O(kn)$, taking $O(\rho^*(P)n)$ time.
+
+Therefore, the time complexity of the algorithm is $O(m+\rho^*(P)n)$.
+
+\end{document}

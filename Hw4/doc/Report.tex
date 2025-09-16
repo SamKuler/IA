@@ -1,0 +1,521 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{hyperref}
+\usepackage{tablefootnote}
+\usepackage[left=1.5in,right=1.5in,top=1in,bottom=1in]{geometry}
+
+\graphicspath{{./figures/}}
+
+\title{\bfseries Sorting Algorithm (Partial) Analysis Report}
+\author{Zeng Guan Yang}
+\date{\today}
+
+\begin{document}
+\maketitle
+In this report, we will analyze the performance of several sorting algorithms, including
+\textbf{Insertion Sort},\textbf{Merge Sort}, \textbf{Quick Sort}, \textbf{Radix Sort},\textbf{Shell Sort}, and \textbf{Tim Sort}.
+We will compare the time complexity and space complexity of these algorithms and analyze their performance in practice.
+
+\section{Insertion Sort}
+The basic idea of insertion sort is to divide the array into two parts: the sorted and unsorted sections.
+Initially, the sorted section consists solely of the first element.
+The algorithm begins with the second element and inserts each element from the unsorted section into the correct position within the sorted section,
+similar to how individuals arrange playing cards.
+As comparisons are sequential, the algorithm is stable and in-place.
+\subsection{Time Complexity}
+When the array is already sorted, for each element in the unsorted section, there is only one comparison needed to determine its correct position in the sorted section.
+Thus, the best time complexity of insertion sort is $O(n)$.
+\par
+However, when the array is sorted in reverse order, for the $i$-th element in the unsorted section, $i-1$ comparisons are needed to determine its correct position.
+Therefore, the worst time complexity $T(n)=\sum_{i=2}^{n-1}(i-1)=O(n^2)$.
+\par
+In average cases, for the $i$-th element $A_i$ to be inserted, there are $1,2,\ldots,i$ possible positions with equal probability of $\frac{1}{i}$.
+Therefore, the expected number of comparisons to insert $A_i$ is $\frac{1}{i}\left(\sum_{j=1}^{i-1}j+i-1\right)=\frac{i^2+i-2}{2i}=\frac{i}{2}+\frac{1}{2}-\frac{1}{i}$.
+Thus, the average time complexity of insertion sort is $T(n)=\sum_{i=2}^{n}\left(\frac{i}{2}+\frac{1}{2}-\frac{1}{i}\right)=\Theta(n^2)$.
+\subsection{Space Complexity}
+As insertion sort is an in-place sorting algorithm that requires only constant additional space for temporary variables, the space complexity is $O(1)$.
+\subsection{Implementation}
+\begin{algorithm}[H]
+    \caption{\textsc{Insertion Sort}}
+    \renewcommand{\algorithmicrequire}{\textbf{Input:}}
+    \renewcommand{\algorithmicensure}{\textbf{Output:}}
+    \begin{algorithmic}[1]
+        \Require An array $A$ of length $n$
+        \Ensure A sorted array $A$
+        \Procedure{InsertionSort}{$A$}
+        \For{$i=2$ to $n$}
+        \State $k=A[i]$
+        \State $j=i-1$
+        \While{$j>0$ and $A[j]>k$}
+        \State $A[j+1]=A[j]$
+        \State $j=j-1$
+        \EndWhile
+        \State $A[j+1]=k$
+        \EndFor
+        \EndProcedure
+    \end{algorithmic}
+\end{algorithm}
+
+\section{Merge Sort}
+Merge sort is a sorting algorithm based on a divide-and-conquer strategy.
+The basic idea is to recursively divide an array into two halves, sort them separately, and then merge the sorted parts into an ordered array.
+When merging two sorted arrays, we compare the first elements of each array and move the smaller one to be the next element in the merged array.
+This process continues until all elements are merged.
+\subsection{Time Complexity}
+For any array of length $n$, the merge sort algorithm divides the array into two halves of length $\frac{n}{2}$ and recursively sorts them.
+When merging two sorted arrays, each element only needs to be compared once to determine its correct position.
+Thus, the time complexity of merge sort is $T(n)=2T\left(\frac{n}{2}\right)+O(n)$. By the master theorem, the time complexity of merge sort is $\Theta(n\log n)$.
+\subsection{Space Complexity}
+The merging process requires an additional auxiliary array with a space complexity of $O(n)$.
+And the recursive calls require a stack to store necessary information, which has a space complexity of $O(\log n)$.
+Therefore, the space complexity of merge sort is $O(n+\log n)=O(n)$.
+\subsection{Implementation}
+\begin{algorithm}[H]
+    \caption{\textsc{Merge Sort}}
+    \renewcommand{\algorithmicrequire}{\textbf{Input:}}
+    \renewcommand{\algorithmicensure}{\textbf{Output:}}
+    \begin{algorithmic}[1]
+        \Require An array $A$ of length $n$
+        \Ensure A sorted array $A$
+        \Procedure{MergeSort}{$A$}
+        \If{$n>1$}
+        \State $m=\left\lfloor\frac{n}{2}\right\rfloor$
+        \State $L=A[1:m]$
+        \State $R=A[m+1:n]$
+        \State \textsc{MergeSort}($L$)
+        \State \textsc{MergeSort}($R$)
+        \State \textsc{Merge}($A,L,R$)
+        \EndIf
+        \EndProcedure
+        \Procedure{Merge}{$A,L,R$}
+        \State $i=1,j=1,k=1$
+        \While{$i\leq |L|$ and $j\leq |R|$}
+        \If{$L[i]\leq R[j]$}
+        \State $A[k]=L[i]$
+        \State $i=i+1$
+        \Else
+        \State $A[k]=R[j]$
+        \State $j=j+1$
+        \EndIf
+        \State $k=k+1$
+        \EndWhile
+        \While{$i\leq |L|$}
+        \State $A[k]=L[i]$
+        \State $i=i+1$
+        \State $k=k+1$
+        \EndWhile
+        \While{$j\leq |R|$}
+        \State $A[k]=R[j]$
+        \State $j=j+1$
+        \State $k=k+1$
+        \EndWhile
+        \EndProcedure
+    \end{algorithmic}
+\end{algorithm}
+
+\section{Quick Sort}
+Quick sort is also a divide-and-conquer algorithm.
+Its fundamental idea is to select a ``pivot" element and partition the array in such a way that elements less than the pivot are on the left side,
+and elements greater than the pivot are on the right side,
+and then recursively sort both the left and right parts.
+When the algorithm ends, each element has been chosen as the pivot, which suggests the correctness of the algorithm.
+\subsection{Time Complexity}
+The time complexity of quick sort depends on the selection of the pivot element.
+\par
+When the pivot element is the median of the array, the array is divided into two equal parts.
+In this case, the time complexity of quick sort is $T(n)=2T\left(\frac{n}{2}\right)+O(n)$.
+And $O(n)$ is the time complexity of classifying the elements into two parts.
+If we can always select the median as the pivot, the time complexity of quick sort by the master theorem is $\Theta(n\log n)$.
+\par
+However, if the pivot element is the biggest or smallest element of the array, the array is divided into two parts of length $1$ and $n-1$.
+In this case, quick sort degenerates into a bubble sort with the time complexity $T(n)=T(n-1)+O(n)$.
+The worst time complexity of quick sort is $O(n^2)$.
+\par
+In average cases, suppose the pivot element is randomly selected and the probability of selecting the $i$-th smallest element is $\frac{1}{n}$.
+The array is divided into two parts of length $i-1$ and $n-i$.
+Therefore, the time complexity satisfies the recurrence relation
+\begin{equation}
+    T(n)=
+    \begin{cases}
+        C(1)               & n=1\\
+        T(i-1)+T(n-i)+C(n) & n>1, i=1,2,\ldots,n
+    \end{cases}
+\end{equation}
+where $C(n)=n-1$ is the time complexity of classifying the elements into two parts.
+Expectedly, we can get that
+\begin{equation}
+    T(n)=\sum_{i=1}^{n}\frac{1}{n}(T(i-1)+T(n-i)+C(n))
+    =\frac{2}{n}\sum_{i=1}^{n}T(i)+C(n)
+\end{equation}
+Let $S(n)=\sum_{i=1}^{n}T(i)$, and multiply the equation by $n$, we have
+\begin{equation}
+    nT(n)=2S(n)+n(n-1)
+\end{equation}
+Let $n=n+1$, we have
+\begin{equation}
+    (n+1)T(n+1)=2S(n+1)+(n+1)n
+\end{equation}
+Subtracting $(3)$ from $(4)$, we have
+\begin{equation*}
+    (n+1)T(n+1)-nT(n)=2S(n+1)-2S(n)+2n=2T(n)+2n
+\end{equation*}
+By dividing $(n+1)(n+2)$, we have
+\begin{equation*}
+    \frac{T(n+1)}{n+2}=\frac{T(n)}{n+1}+\frac{2n}{(n+1)(n+2)}
+\end{equation*}
+Let $U(n)=\frac{T(n)}{n+1}$, and $U(1)=0$ we have
+\begin{equation*}
+    U(n+1)=U(n)+\frac{2n}{(n+1)(n+2)}
+\end{equation*}
+Therefore, we can get that
+\begin{equation*}
+    U(n+1)-U(n)=\frac{2n}{(n+1)(n+2)}=\frac{2}{n+1}-\frac{4}{(n+1)(n+2)}
+\end{equation*}
+Accumulating the equation, we have
+\begin{equation*}
+\begin{aligned}
+    U(n)=U(1)+\sum_{i=1}^{n-1}\left(\frac{2}{i+1}-\frac{4}{(i+1)(i+2)}\right)\\
+    =\sum_{i=1}^{n-1}\left(\frac{2}{i+1}\right)-4\sum_{i=1}^{n-1}\left(\frac{1}{i+1}-\frac{1}{i+2}\right)\\
+    =2(\ln(n)-1+\gamma)-4\left(\frac{1}{2}-\frac{1}{n+1}\right)\\
+\end{aligned}
+\end{equation*}
+Therefore, the average time complexity of quick sort is
+\begin{equation*}
+\begin{aligned}
+    T(n)&=(n+1)U(n)\\
+    &=2(n+1)(\ln(n)-1+\gamma)-4(n+1)\left(\frac{1}{2}-\frac{1}{n+1}\right)\\
+    &=2(n+1)\ln(n)+2\gamma n-2\gamma-4n\\
+    &=\Theta(n\log n)
+\end{aligned}
+\end{equation*}
+Therefore, the average time complexity of quick sort is $\Theta(n\log n)$.
+\subsection{Space Complexity}
+As quick sort in an in-place sorting algorithm and the recursive calls require a stack to store necessary information,
+the space complexity of quick sort is $O(\log n)$.
+\subsection{Implementation}
+\begin{algorithm}[H]
+    \caption{\textsc{Quick Sort}}
+    \renewcommand{\algorithmicrequire}{\textbf{Input:}}
+    \renewcommand{\algorithmicensure}{\textbf{Output:}}
+    \begin{algorithmic}[1]
+        \Require An array $A$ of length $n$
+        \Ensure A sorted array $A$
+        \Procedure{QuickSort}{$A$}
+        \State \textsc{QuickSortIter}($A,1,n$)
+        \EndProcedure
+        \Procedure{QuickSortIter}{$A,l,r$}
+        \If{$l<r$}
+        \State $q=\textsc{Partition}(A,l,r)$
+        \State \textsc{QuickSortIter}($A,l,q-1$)
+        \State \textsc{QuickSortIter}($A,q+1,r$)
+        \EndIf
+        \EndProcedure
+        \Function{Partition}{$A,l,r$}
+        \State $p=\textsc{Random}(l,r)$
+        \State $A[p]\leftrightarrow A[r]$ \Comment{Swap the pivot element to the end}
+        \State $i=l-1$
+        \For{$j=l$ to $r-1$}
+        \If{$A[j]\leq A[r]$}
+        \State $i=i+1$
+        \State $A[i]\leftrightarrow A[j]$
+        \EndIf
+        \EndFor
+        \State $A[i+1]\leftrightarrow A[r]$
+        \State \textbf{return} $i+1$        
+        \EndFunction
+
+    \end{algorithmic}
+\end{algorithm}
+\section{Radix Sort}
+Radix sort is a non-comparative sorting algorithm that distributes and collects elements based on the digits at each position.
+It can start processing from the least significant digit (LSD) or the most significant digit (MSD).
+LSD radix sort first sorts according to the least significant digit and gradually sorts according to higher digits; MSD does the opposite.
+\par
+For LSD radix sort, we can use counting sort to sort the elements based on the digits at each position.
+As the sort of each digit is stable, when we sort the elements based on the next digit, the previous order is preserved.
+Therefore, the final order is correct.
+\subsection{Time Complexity}
+Let $d$ be the number of digits of the maximum element in the array, and $k$ be the number of possible values of each digit.
+For each digit, counting sort requires $\Theta(n+k)$ time to sort the elements.
+Therefore, the time complexity of radix sort is $\Theta(d(n+k))$.
+\subsection{Space Complexity}
+For each digit, counting sort requires $O(k)$ space to store the count array.
+And an auxiliary array of length $n$ is needed to store the previous order.
+Therefore, the space complexity of radix sort is $O(n+k)$.
+\subsection{Implementation}
+\begin{algorithm}[H]
+    \caption{\textsc{Radix Sort}}
+    \renewcommand{\algorithmicrequire}{\textbf{Input:}}
+    \renewcommand{\algorithmicensure}{\textbf{Output:}}
+    \begin{algorithmic}[1]
+        \Require An array $A$ of length $n$
+        \Ensure A sorted array $A$
+        \Procedure{RadixSort}{$A$}
+        \State $d=\textsc{MaxDigit}(A)$
+        \For{$i=1$ to $d$}
+        \State \textsc{CountingSort}(A,i)
+        \EndFor
+        \EndProcedure
+        \Procedure{CountingSort}{$A,d$}
+        \State $k=\textsc{MaxDigitValue}(A,d)$
+        \State $C[0:k]$
+        \State $B[1:n]$
+        \For{$i=0$ to $k$}
+        \State $C[i]=0$
+        \EndFor
+        \For{$i=1$ to $n$}
+        \State $C[\textsc{Digit}(A[i],d)]+=1$ \Comment Count the last d-th digit of A[i]
+        \EndFor
+        \For{$i=1$ to $k$}
+        \State $C[i]=C[i]+C[i-1]$
+        \EndFor
+        \For{$i=n$ to $1$} \Comment Reverse the order to keep the stability
+        \State $B[C[\textsc{Digit}(A[i],d)]]=A[i]$
+        \State $C[\textsc{Digit}(A[i],d)]-=1$
+        \EndFor
+        \For{$i=1$ to $n$}
+        \State $A[i]=B[i]$
+        \EndFor
+        \EndProcedure
+    \end{algorithmic}
+\end{algorithm}
+
+\section{Shell Sort}
+Shell sort is an improved version of insertion sort, also known as ``diminishing increment sort."
+Its fundamental idea is to divide the entire sequence to be sorted into several sub-sequences with a certain increment
+and perform direct insertion sort on each of them separately.
+The key to Shell sort lies in the selection of the increment sequence.
+The increment sequence is a decreasing sequence, and the last increment value must be 1.
+\subsection{Time Complexity}
+The time complexity of Shell sort depends on the increment sequence.
+\par
+When the increment sequence $H=\{2^k|k=0,1,\ldots, \lfloor\log_2 n\rfloor\}$, the worst time complexity of Shell sort is $O(n^2)$.
+\par
+When the increment sequence $H=\{2^k-1|k=1,2,\ldots, \lfloor\log_2 n\rfloor\}$, also known as the Hibbard sequence, the worst time complexity of Shell sort is $O(n^{3/2})$.
+\par
+When the increment sequence $H=\{2^p\cdot 3^q|p,q \in \mathbb{N},k<n\}$, also known as the Sedgewick sequence, the worst time complexity of Shell sort is $O(n\log^2 n)$.
+The proof can be found in \cite{oiwiki_shell_sort,SEDGEWICK1986159}.
+\par
+\subsection{Space Complexity}
+As Shell sort is an in-place sorting algorithm that requires only constant additional space for temporary variables, the space complexity is $O(1)$.
+\subsection{Implementation}
+\begin{algorithm}[H]
+    \caption{\textsc{Shell Sort}}
+    \renewcommand{\algorithmicrequire}{\textbf{Input:}}
+    \renewcommand{\algorithmicensure}{\textbf{Output:}}
+    \begin{algorithmic}[1]
+        \Require An array $A$ of length $n$
+        \Ensure A sorted array $A$
+        \Procedure{ShellSort}{$A$}
+        \State $H=\{2^k-1|k=1,2,\ldots, \lfloor\log_2 n\rfloor\}$ \Comment{Hibbard sequence}
+        \For{$h\in H$}
+        \For{$i=h+1$ to $n$}
+        \State $k=A[i]$
+        \State $j=i-h$
+        \While{$j>0$ and $A[j]>k$}
+        \State $A[j+h]=A[j]$
+        \State $j=j-h$
+        \EndWhile
+        \State $A[j+h]=k$
+        \EndFor
+        \EndFor
+        \EndProcedure
+    \end{algorithmic}
+\end{algorithm}
+
+\section{Tim Sort}
+Tim sort is a hybrid sorting algorithm derived from merge sort and insertion sort.
+It is designed to perform well on many kinds of real-world data since the data is often partially sorted.
+Its basic idea is first to divide the input array into several smaller blocks (referred to as runs), and apply insertion sort on each run.
+A run is a sequence of elements that is monotonically increasing or decreasing (Tim Sort identifies the longest possible such sequence). If the run is monotonically decreasing, it is reversed to make it increasing.
+To ensure efficiency, Tim Sort defines a minimum run length (minRun), which is dynamically calculated based on the size of the input array. For example, in Java, the value of minRun is typically around 32 for small arrays.
+The sorted runs are then merged into a fully sorted array using a stack-based merging process. TimSort follows specific rules (such as maintaining a stack invariant) to decide the order of merging, optimizing both time and space efficiency.
+For further information, please refer to \cite{enwiki:1280622453}.
+\subsection{Time Complexity}
+Tim Sort performs a single pass through the input array to identify natural runs, requiring $O(n)$ operations.
+When a descending run is encountered, it performs an in-place reversal in $O(|run|)$ time. Since each element belongs to exactly one run, the total time for all reversals is bounded by $O(n)$.
+For runs shorter than $minrun$, Tim Sort extends them by appending elements and performing insertion sort. Since $minrun$ is a constant, the time complexity of insertion sort is $O(minrun^2)$.
+With at most $\lceil n/minrun \rceil$ runs, the total complexity for this phase is $O(minrun^2\cdot \lceil n/minrun\rceil)=O(n)$.
+Tim Sort maintains a stack of pending runs and merges them according to the rules of the merge tree.
+\begin{align}
+|Z| > |X| + |Y| \\
+|Z| > |Y|
+\end{align}
+where $X$, $Y$, and $Z$ represent the top three runs on the stack.
+\par
+These invariants guarantee:
+\begin{itemize}
+    \item The size of runs grows exponentially (at least as fast as the Fibonacci sequence)
+    \item The maximum number of runs on the stack at any time is $O(\log n)$
+    \item The resulting merge tree has height $O(\log r)$, where $r$ is the number of runs
+\end{itemize}
+\par
+For merging two runs of sizes $m$ and $n$, the time complexity is $O(m+n)$. In the worst case, the number of runs $r = O(n/minrun) = O(n)$.
+At each level of the merge tree, each element participates in at most one merge operation, requiring $O(1)$ time per element. With $O(\log r)$ levels and $n$ elements, the total merge time is $O(n \log r) = O(n \log n)$.
+Therefore, the overall time complexity of Tim Sort is $O(n \log n)$.
+\subsection{Space Complexity}
+TimSort requires temporary storage for the stack of runs and the merged output array.
+The stack requires at most $O(\log n)$ space for tracking pending runs, and the merged array requires $O(n)$ space.
+Therefore, the total space complexity is $O(n + \log n) = O(n)$.
+\subsection{Implementation}
+\begin{algorithm}[H]
+    \caption{\textsc{Tim Sort}}
+    \renewcommand{\algorithmicrequire}{\textbf{Input:}}
+    \renewcommand{\algorithmicensure}{\textbf{Output:}}
+    \begin{algorithmic}[1]
+        \Require An array $A$ of length $n$
+        \Ensure A sorted array $A$
+        \Procedure{TimSort}{$A$}
+        \State $minrun=\Call{CalculateMinRun}{n}$
+        \State $runBegin=1$
+        \State $s$ is a vector of runs with elements $(runBegin,runEnd)$
+        \While{$runBegin\leq n$}
+        \State $runEnd$ increments unitl the monotonicity is broken
+        \If {$A[runBegin...runEnd]$ is descending}
+        \State $\Call{Reverse}{A,runBegin,runEnd}$ \Comment{Reverse the descending run}
+        \EndIf
+        \If {$runEnd-runBegin<minrun$}
+        \State $runEnd=\min(runBegin+minrun,n)$
+        \State $\Call{InsertionSort}{A[runBegin:runEnd]}$ \Comment{Insertion sort the run}
+        \EndIf
+        \State $s.push\_back(runBegin,runEnd)$
+        \State $runBegin=runEnd+1$
+        \EndWhile
+        \While{$s.size()>1$}
+        \State Let $t$ be a temporary vector for merging results
+        \For{$i=0$ to $s.size()$ by $2$}
+        \If {$i+1=s.size()$}
+        \State $t.push\_back(s[i])$
+        \Else
+        \State $t.push\_back(\Call{Merge}{A,A[s[i].runBegin:s[i].runEnd],A[s[i+1].runBegin:s[i+1].runEnd]})$
+        \EndIf
+        \EndFor
+        \State $s=t$
+        \EndWhile
+        \EndProcedure
+        \Function {CalculateMinRun}{$n$}
+        \State $r=0$
+        \While{$n\geq 64$}
+        \State $r|=n\&1$ \Comment{Check the last bit}
+        \State $n>>=1$ \Comment{Right shift}
+        \EndWhile
+        \State \textbf{return} $n+r$
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+\section{Comparison}
+In summary, we compare the time complexity and space complexity of the above sorting algorithms in Table \ref{tab:comparison}.
+\begin{table}[H]
+    \centering
+    \caption{Comparison of Sorting Algorithms}
+    \label{tab:comparison}
+    \begin{tabular}{cccccc}
+        \toprule
+        \textbf{Algorithm} & \textbf{Average Time} & \textbf{Best Time} & \textbf{Worst Time} & \textbf{Space} & \textbf{Stability} \\
+        \midrule
+        Insertion Sort & $O(n^2)$ & $O(n)$ & $O(n^2)$ & $O(1)$ & Yes \\
+        Merge Sort     & $O(n\log n)$ & $O(n\log n)$ & $O(n\log n)$ & $O(n)$ & Yes \\
+        Quick Sort     & $O(n\log n)$ & $O(n\log n)$ & $O(n^2)$ & $O(\log n)$ & No \\
+        Radix Sort     & $O(d(n+k))$ & $O(d(n+k))$ & $O(d(n+k))$ & $O(n+k)$ & Yes \\
+        Shell Sort\tablefootnote{It depends on the gap sequence. Here shows the naive gap sequence circumstance.}
+                                    & $O(n^\frac{3}{2})$-$O(n^2)$ & $O(n\log n)$ & $O(n^2)$ & $O(1)$ & No \\
+        Tim Sort       & $O(n\log n)$ & $O(n)$ & $O(n\log n)$ & $O(n)$ & Yes \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+We implement the above sorting algorithms in C++ and compare their performance on random arrays with length from $10$ to $8\mathrm{e}8$.
+The results are shown in the following figures.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Sort Algorithm Time Complexity.png}
+    \caption{Time Comparison of Sorting Algorithms}
+    \label{fig:time}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Sort Algorithm Time Complexity (LogX-LinearY).png}
+    \caption{Time Comparison of Sorting Algorithms (LogX-LinearY)}
+    \label{fig:time_logx}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Sort Algorithm Time Complexity (LogX-LogY).png}
+    \caption{Space Comparison of Sorting Algorithms (LogX-LogY)}
+    \label{fig:time_loglog}
+\end{figure}
+And we use the scipy library to fit the time complexity of the sorting algorithms.
+The results with the best-fitted time complexity are shown in the following table.
+\begin{table}[H]
+    \centering
+    \caption{Fitted Time Complexity of Sorting Algorithms}
+    \label{tab:fitted}
+    \begin{tabular}{cccc}
+        \toprule
+%RadixSort n [0.03942726] 0.999803330313399
+% MergeSort nlogn [0.00582596] 0.9999845392897977
+% InsertionSort n^2 [7.03656725e-05] 0.9999732419729657
+% QuickSort nlogn [0.00547677] 0.9984113216885889
+% ShellSort n^p [0.01126205 1.15661666] 0.9999775378763619
+% TimSort nlogn [0.0048929] 0.9999930883239628
+        \textbf{Algorithm} & \textbf{Best Fitted Time Complexity} & \textbf{Coefficient} & \textbf{$R^2$} \\
+        \midrule
+        Insertion Sort & $O(n^2)$ & $7.03656725\mathrm{e}-05$ & $0.999973242$ \\
+        Merge Sort     & $O(n\log n)$ & $0.00582596$ & $0.999984539$ \\
+        Quick Sort     & $O(n\log n)$ & $0.00547677$ & $0.998411322$ \\
+        Radix Sort     & $O(n)$ & $0.03942726$ & $0.999803330$ \\
+        Shell Sort     & $O(n^{1.15661666})$ & $0.01126205$ & $0.999977538$ \\
+        Tim Sort       & $O(n\log n)$ & $0.00489290$ & $0.999993088$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+As we can see from the figures and the table, the time complexity of the sorting algorithms is consistent with the theoretical analysis.
+Even though the merge sort, quick sort, and Tim sort have the same time complexity theoretically, the practical performance varies,
+as we neglect the constant factors and lower-order terms in the previous analysis.
+Possible reasons for coefficients differences include the implementation details, the compiler optimization, and the hardware performance.
+For instance, quick sort has better cache hit scenarios, and Tim Sort utilizes some characteristics of the data, etc.
+\par
+If we only consider the time complexity, radix sort is the best choice for sorting large arrays when the range of the elements is limited.
+However, if we consider the time and space complexity in a balanced manner, Tim sort is the best choice for general sorting tasks.
+This is the reason why Tim sort is widely used in practice and is the default sorting algorithm in Python and Java.
+Of course, there are other sorting algorithms that are not covered in this report, such as heap sort, intro sort, etc.
+The performance of these algorithms can be further analyzed in the future.
+\newpage
+\appendix
+\section*{\centering\LARGE\textsc{\appendixname}}
+\section{Test Environment}
+\begin{itemize}
+    \item OS: Windows 11 24H2 build 26100.3476
+    \item CPU: 12th Gen Intel i7-12700H (20) @ 4.600GHz
+    \item RAM: 32GB
+    \item Editor: Visual Studio Code
+    \item Main Libraries:
+    \subitem Python: numpy, matplotlib, pandas, scipy
+    \subitem C++: chrono, algorithm, vector, functional, iterator, fstream, thread, concept
+    \item Compiler:
+    \subitem g++ (MinGW-x86\_64-posix-seh-rev1) 14.2.0 with -std=c++23, -O2
+    \subitem Python 3.12.9 with Conda 25.1.1
+\end{itemize}
+\section{Source Code}
+Please refer to the attached source code for the implementation details.
+
+\newpage
+\renewcommand{\refname}{\centering\LARGE\textsc{References}}
+
+\bibliographystyle{ieeetr} % 使用 IEEE 风格
+\bibliography{Report} % 加载 .bib 文件
+\end{document}

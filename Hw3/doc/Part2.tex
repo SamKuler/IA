@@ -1,0 +1,68 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{titlesec}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{setspace}
+
+\newcounter{problem}\setcounter{problem}{0}
+
+\newlength{\lmarginparwidth}\setlength{\lmarginparwidth}{1in}
+\newlength{\thinrulethickness}\setlength{\thinrulethickness}{.5pt}
+\newlength{\thickrulethickness}\setlength{\thickrulethickness}{5pt}
+
+\ifnum\theproblem=0
+    \renewcommand{\thesection}{5.3-\arabic{section}}
+\else
+    \renewcommand{\thesection}{\theproblem-\arabic{section}}
+\fi
+\renewcommand{\thesubsection}{\alph{subsection}.}
+
+\titleformat{\section}[block]
+    {\normalfont\large\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesection}}
+    {0pt}
+    {}
+
+\titleformat{\subsection}[runin]
+    {\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesubsection}}
+    {0pt}
+    {}
+\titlespacing*{\section}{-\lmarginparwidth}{*3}{*2}
+\titlespacing*{\subsection}{-\lmarginparwidth}{3.25ex plus 1ex minus .2ex}{0pt} % 调整间距
+
+
+% \setstretch{1.2}
+
+\title{Homework 3}
+\author{Zeng Guan Yang}
+\date{\today}
+
+\begin{document}
+\maketitle
+\addtocounter{section}{3}
+\section{Permute By Cycle}
+\par
+Let $1 \leq i, j \leq n$, and we consider the probability that $A[i]$ shifts to $B[j]$.
+Suppose $i$ is given, we have
+\begin{align*}
+    j=
+    \begin{cases}
+        i + \text{offset} & \text{if } i + \text{offset} \leq n \\
+        i + \text{offset} - n & \text{if } i + \text{offset} > n
+    \end{cases}
+\end{align*}
+When $i + \text{offset} \leq n$, we can take offset from $1$ to $n - i$, and $j$ is mapped to $i+1, i+2, \ldots, n$.
+When $i + \text{offset} > n$, we can take offset from $n-i+1$ to $n$, and $j$ is mapped to $1, 2, \ldots, i$.
+Thus, the map from offset to $j$ is a bijection.
+Since the offset is uniformly distributed, the probability that $A[i]$ shifts to $B[j]$ is $\frac{1}{n}$.
+
+\par
+Since that the algorithm only shifts the whole permutation without changing the relative positions of the elements,
+and that each offset determines a unique permutation, the algorithm can only generate $n$ different permutations where $n$ is the length of the array.
+However, the permutation of a n-element array has $n!$ possibilities, which means that the result of the algorithm is not uniformly random.
+\end{document}

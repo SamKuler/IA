@@ -1,0 +1,8 @@
+Matrix Size,Num Trials,Serial Time Average(ms),Parallel Time Average(ms),CUDA Time Average(ms)
+(10x10)x(10x10),2,0,1,149
+Matrix Size,Num Trials,Serial Time Average(ms),Parallel Time Average(ms),CUDA Time Average(ms)
+(100x100)x(100x100),2,3,1,105.5
+Matrix Size,Num Trials,Serial Time Average(ms),Parallel Time Average(ms),CUDA Time Average(ms)
+(1000x1000)x(1000x1000),2,1627.5,78.5,128
+Matrix Size,Num Trials,Serial Time Average(ms),Parallel Time Average(ms),CUDA Time Average(ms)
+(10000x10000)x(10000x10000),2,0,422265,5853.5

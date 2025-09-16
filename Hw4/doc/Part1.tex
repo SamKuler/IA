@@ -1,0 +1,117 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{titlesec}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{setspace}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+% \usepackage[tmargin=1in,bmargin=1in]{geometry}
+
+\newcounter{problem}\setcounter{problem}{7}
+
+\newlength{\lmarginparwidth}\setlength{\lmarginparwidth}{1in}
+\newlength{\thinrulethickness}\setlength{\thinrulethickness}{.5pt}
+\newlength{\thickrulethickness}\setlength{\thickrulethickness}{5pt}
+
+\ifnum\theproblem=0
+    \renewcommand{\thesection}{\arabic{section}}
+\else
+    \renewcommand{\thesection}{\theproblem-\arabic{section}}
+\fi
+\renewcommand{\thesubsection}{\alph{subsection}.}
+
+\titleformat{\section}[block]
+    {\normalfont\large\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesection}}
+    {0pt}
+    {}
+
+\titleformat{\subsection}[runin]
+    {\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesubsection}}
+    {0pt}
+    {}
+\titlespacing*{\section}{-\lmarginparwidth}{*3}{*2}
+\titlespacing*{\subsection}{-\lmarginparwidth}{3.25ex plus 1ex minus .2ex}{0pt} % 调整间距
+
+
+% \setstretch{1.2}
+
+\title{Homework 4}
+\author{Zeng Guan Yang}
+\date{\today}
+
+\begin{document}
+\maketitle
+\addtocounter{section}{1}
+\section{Quicksort with equal element values}
+\subsection{}
+Since all elements are equal, the partitioning step will always result in two subarrays of size $0$ and $n-1$. The running time of the algorithm is then given by the recurrence\
+\begin{equation}
+    T(n) = T(n-1) + T(0) + \Theta(n) = T(n-1) + \Theta(n)
+\end{equation}
+The solution to this recurrence is $T(n) = \Theta(n^2)$.
+
+\subsection{}
+The procedure \textsc{Partition} can be modified to return two indices $q$ and $t$ such that $A[p \ldots q-1] < A[q \ldots t] < A[t+1 \ldots r]$. The modified procedure is as follows:
+\begin{algorithm}[H]
+    \caption{\textsc{Partition}}
+    \begin{algorithmic}[1]
+        \Function{Partition'}{$A, p, r$}
+            \State $x \gets A[r]$
+            \State $q \gets p, \quad t \gets r$
+            \State $i \gets p$
+            \While {$i < r$}
+                \If {$A[i] < x$}
+                    \State exchange $A[q]$ with $A[i]$
+                    \State $q \gets q + 1$
+                    \State $i \gets i + 1$
+                \ElsIf {$A[i] > x$}
+                    \State exchange $A[t]$ with $A[i]$
+                    \State $t \gets t - 1$
+                \Else
+                    \State $i \gets i + 1$
+                \EndIf
+            \EndWhile
+            \State \Return $(q, t)$
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{}
+The modified quicksort algorithm is as follows:
+\begin{algorithm}[H]
+    \caption{\textsc{Quicksort'}}
+    \begin{algorithmic}[1]
+        \Function{Randomized-Partition'}{$A, p, r$}
+            \State $i \gets \textsc{Random}(p, r)$
+            \State exchange $A[r]$ with $A[i]$
+            \State \Return \textsc{Partition'}($A, p, r$)
+        \EndFunction
+        \Procedure{Quicksort'}{$A, p, r$}
+            \If {$p < r$}
+                \State $(q, t) \gets \textsc{Randomized-Partition'}(A, p, r)$
+                \State \textsc{Quicksort'}($A, p, q-1$)
+                \State \textsc{Quicksort'}($A, t+1, r$)
+            \EndIf
+        \EndProcedure
+    \end{algorithmic}
+\end{algorithm}
+\subsection{}
+In \textsc{Quicksort'}, all elements equal to the pivot are placed in the middle of the array, which will not be sorted again.
+In such circumstances, the subproblem sizes of \textsc{Quicksort'} are not larger than the original problem size. Therefore, the time complexity of \textsc{Quicksort'} is $O(n\log n)$.
+
+\renewcommand{\thesection}{8.4-\arabic{section}}
+\setcounter{section}{4}
+\section{Disk Buckets}
+The probability that a point falls into a concentric circles with a radius of $r$ on a disk is $\dfrac{\pi r^2}{\pi R^2} = \dfrac{r^2}{R^2}$, where $R$ is the radius of the disk.
+To uniformly distribute the points into $n$ buckets $B_1,B_2,\ldots B_n$, each bucket should have the same probability of receiving a point.
+Suppose the range of bucket $B_i$ is $[r_{i-1}, r_i)$, where $r_0 = 0$ and $r_n = R$.
+Then we have $\pi r_i^2 - \pi r_{i-1}^2 = \dfrac{1}{n} \pi R^2$. Therefore, $r_i = \sqrt{\dfrac{i}{n}}R$.
+The boundaries of the bucket $B_i$ are $r_{i-1} = \sqrt{\dfrac{i-1}{n}}R$ and $r_i = \sqrt{\dfrac{i}{n}}R$.
+In this way, the points are uniformly distributed into the buckets and can be sorted in $O(n)$ time.
+\end{document}

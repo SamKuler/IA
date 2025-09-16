@@ -1,0 +1,207 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{titlesec}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{setspace}
+
+\newcounter{problem}\setcounter{problem}{3}
+
+\newlength{\lmarginparwidth}\setlength{\lmarginparwidth}{1in}
+\newlength{\thinrulethickness}\setlength{\thinrulethickness}{.5pt}
+\newlength{\thickrulethickness}\setlength{\thickrulethickness}{5pt}
+
+\renewcommand{\thesection}{\theproblem-\arabic{section}}
+\renewcommand{\thesubsection}{\alph{subsection}.}
+
+\titleformat{\section}[block]
+    {\normalfont\large\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesection}}
+    {0pt}
+    {}
+
+\titleformat{\subsection}[runin]
+    {\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesubsection}}
+    {0pt}
+    {}
+\titlespacing*{\section}{-\lmarginparwidth}{*3}{*2}
+\titlespacing*{\subsection}{-\lmarginparwidth}{3.25ex plus 1ex minus .2ex}{0pt} % 调整间距
+
+\setstretch{1.2}
+
+\title{Homework 1}
+\author{Zeng Guan Yang}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Asymptotic behavior of polynomials}
+
+\subsection{}
+As is mentioned in the problem, we have
+\[
+    p(n)=\sum_{i=0}^{d}a_in^i
+\]
+where $a_d>0$. Divide the polynomials by $n^k$, we have
+\[
+    \dfrac{p(n)}{n^k}=\sum_{i=0}^{d}a_in^{i-k}
+\]
+Thus, the sum is a polynomial of degree at most $d-k$.\\
+Therefore,
+\[
+    \lim_{n\to\infty}\dfrac{p(n)}{n^k}=
+    \begin{cases}
+        0 & \text{if } k>d\\
+        a_d & \text{if } k=d\\
+    \end{cases}
+\]
+If a limit exists, we know that $\forall \epsilon>0$, $\exists N>0$, s.t. $\forall n>N$, $|f(n)-L|<\epsilon$ where $L$ is the limit of $f(n)$ as $n\to\infty$.
+\newline
+If $k>d$, suppose $\epsilon=a_d$, then $\exists N_1>0$, s.t. $\forall n>N_1$, $|\dfrac{p(n)}{n^k}-0|<a_d$, which means $\dfrac{p(n)}{n^k}<a_d$, and $p(n)<a_dn^k$.
+\newline
+If $k=d$, suppose $\epsilon=\dfrac{a_d}{2}$, then $\exists N_2>0$, s.t. $\forall n>N_2$, $|\dfrac{p(n)}{n^k}-a_d|<\dfrac{a_d}{2}$, which means $\dfrac{p(n)}{n^k}<\dfrac{3}{2}a_d$, and $p(n)<\dfrac{3}{2}a_dn^k$.
+\newline
+Therefore, we have $p(n)=O(n^k)$.
+\hfill$\blacksquare$
+
+\subsection{}
+Similarly, we have
+\[
+    \lim_{n\to\infty}\dfrac{p(n)}{n^k}=
+    \begin{cases}
+        +\infty & \text{if } k<d\\
+        a_d & \text{if } k=d\\
+    \end{cases}
+\]
+If a limit is $+\infty$, we know that $\forall M>0$, $\exists N>0$, s.t. $\forall n>N$, $f(n)>M$.\\
+If $k<d$, suppose $M=a_d$, then $\exists N_3>0$, s.t. $\forall n>N_3$, $\dfrac{p(n)}{n^k}>a_d$, which means $p(n)>a_dn^k$.
+\newline
+If $k=d$, suppose $M=\dfrac{a_d}{2}$, then $\exists N_4>0$, s.t. $\forall n>N_4$, $|\dfrac{p(n)}{n^k}-a_d|>\dfrac{a_d}{2}$, which means $p(n)>\dfrac{a_d}{2}n^k$.
+\newline
+Therefore, we have $p(n)=\Omega(n^k)$.
+\hfill$\blacksquare$
+
+\subsection{}
+Combine the dissucssion in (\textit{a}) and (\textit{b}), we have
+\[
+    \lim_{n\to\infty}\dfrac{p(n)}{n^k}=a_d \quad \text{if } k=d
+\]
+Suppose $\epsilon=\dfrac{a_d}{2}$, then $\exists N_5>0$, s.t. $\forall n>N_5$, $|\dfrac{p(n)}{n^k}-a_d|<\dfrac{a_d}{2}$, which means $\dfrac{a_d}{2}<\dfrac{p(n)}{n^k}<\dfrac{3}{2}a_d$, and $\dfrac{a_d}{2}n^k<p(n)<\dfrac{3}{2}a_dn^k$.
+\newline
+Therefore, we have $p(n)=\Theta(n^k)$.
+\hfill$\blacksquare$
+
+\subsection{}
+The case of $k>d$ is discussed in (\textit{a}). We have
+\[
+    \lim_{n\to\infty}\dfrac{p(n)}{n^k}=0 \quad \text{if } k>d
+\]
+Therefore, $p(n)=o(n^k)$.
+\hfill$\blacksquare$
+
+\subsection{}
+The case of $k<d$ is discussed in (\textit{b}). We have
+\[
+    \lim_{n\to\infty}\dfrac{p(n)}{n^k}=+\infty \quad \text{if } k<d
+\]
+Therefore, $p(n)=\omega(n^k)$.
+\hfill$\blacksquare$
+
+\addtocounter{section}{1}
+\section{Ordering by asymptotic growth rates}
+\subsection{}
+\begin{minipage}[t]{\textwidth}
+    $g_1(n)=2^{2^{n+1}}$\\
+    $g_2(n)=2^{2^{n}}$\\
+    $g_3(n)=(n+1)!$\\
+    $g_4(n)=n!$\\
+    $g_5(n)=e^n$\\
+    $g_6(n)=n\cdot2^n$\\
+    $g_7(n)=2^n$\\
+    $g_8(n)=(\dfrac{3}{2})^n$\\
+    $g_9(n)=(\lg{n})^{\lg{n}}$, $g_{10}(n)=n^{\lg{\lg{n}}}$\\
+    $g_{11}(n)=(\lg{n})!$\\
+    $g_{12}(n)=n^3$\\
+    $g_{13}(n)=n^2$, $g_{14}(n)=4^{\lg{n}}$\\
+    $g_{15}(n)=n\lg{n}$, $g_{16}(n)=\lg(n!)$\\
+    $g_{17}(n)=n$, $g_{18}(n)=2^{\lg{n}}$\\
+    $g_{19}(n)=(\sqrt{2})^{\lg{n}}$\\
+    $g_{20}(n)=2^{\sqrt{2\lg{n}}}$\\
+    $g_{21}(n)=\lg^2{n}$\\
+    $g_{22}(n)=\ln{n}$\\
+    $g_{23}(n)=\sqrt{\lg{n}}$\\
+    $g_{24}(n)=\ln{\ln{n}}$\\
+    $g_{25}(n)=2^{\lg^*{n}}$\\
+    $g_{26}(n)=\lg^*{n}$, $g_{27}(n)=\lg^*{(\lg{n})}$\\
+    $g_{28}(n)=\lg(\lg^*{n})$\\
+    $g_{29}(n)=n^{\frac{1}{\lg{n}}}$, $g_{30}(n)=1$\\
+\end{minipage}
+
+\subsection{}
+Let $f(n)=2^{2^{n+2}}\cdot\sin^2(\dfrac{\pi}{2}n)$, then we have 
+\[
+    f(n)=
+\begin{cases}
+    2^{2^{n+2}} & \text{if } n \text{ is odd}\\
+    0 & \text{if } n \text{ is even}
+\end{cases}
+\]
+Therefore, when $n$ is even, $f(n)\neq\Omega(g_i(n))$, and when $n$ is odd, $f(n)\neq O(g_i(n))$.
+
+\section{Asymptotic notation properties}
+
+\subsection{}
+False.\\
+Let $f(n)=n$, $g(n)=n^2$, then $f(n)=O(g(n))$, but $g(n)\neq O(f(n))$.
+\hfill$\blacksquare$
+
+\subsection{}
+False.\\
+Let $f(n)=n$, $g(n)=n^2$, thus $\min(f(n),g(n))=n$. But $f(n)+g(n)=n+n^2\neq \Theta(n)$.
+\hfill$\blacksquare$
+
+\subsection{}
+True.\\
+Suppose that $f(n)=O(g(n))$ where $\lg{g(n)}\geq1$ and $f(n)\geq1$ for all sufficiently large $n$.
+Let $c>1$ and $n_0$ be positive constants such that $1\leq f(n)\leq cg(n)$ for all $n\geq n_0$.
+Then $0\leq\lg{f(n)}\leq\lg{c}+\lg{g(n)}$ for all $n\geq n_0$.
+Meanwhile, $\lg{c}+\lg{g(n)}\leq(\lg{c}+1)\lg{g(n)}$ for all $n\geq n_0$.
+Therefore, $\lg{f(n)}=O(\lg{g(n)})$.\\
+\hspace*{\fill}$\blacksquare$
+
+\subsection{}
+False.\\
+Let $f(n)=2n$, $g(n)=n$, then $2^{f(n)}=2^{2n}=4^n$, but $2^{g(n)}=2^n$.
+Here, $2^{f(n)}\neq O(2^{g(n)})$.
+\hfill$\blacksquare$
+
+\subsection{}
+False.\\
+Let $f(n)=\dfrac{1}{n}$, thus $(f(n))^2=\dfrac{1}{n^2}$, but $\lim\limits_{n\to\infty}\dfrac{f(n)}{(f(n))^2}=\lim\limits_{n\to\infty}n=+\infty$.
+Here, $f(n)\neq O((f(n))^2)$.
+\hfill$\blacksquare$
+
+\subsection{}
+True.\\
+Suppose that $f(n)=O(g(n))$, then $\exists c>0$ and $n_0$ such that $0\leq f(n)\leq cg(n)$ for all $n\geq n_0$.
+Divide both sides by $c$, we have $0\leq\dfrac{f(n)}{c}\leq g(n)$ for all $n\geq n_0$.
+Therefore, $g(n)=\Omega(f(n))$.
+\hfill$\blacksquare$
+
+\subsection{}
+False.\\
+Let $f(n)=2^n$, thus $f(n/2)=2^{n/2}=\sqrt{2}^n$, but $\lim\limits_{n\to\infty}\dfrac{f(n)}{f(n/2)}=\lim\limits_{n\to\infty}\sqrt{2}^n=+\infty$.
+Here, $f(n)\neq \Theta(f(n/2))$.
+\hfill$\blacksquare$
+
+\subsection{}
+True.\\
+Let $g(n)=f(n)+o(f(n))$, then $\lim\limits_{n\to\infty}\dfrac{g(n)}{f(n)}=\lim\limits_{n\to\infty}\dfrac{f(n)+o(f(n))}{f(n)}=\lim\limits_{n\to\infty}\dfrac{f(n)}{f(n)}+\lim\limits_{n\to\infty}\dfrac{o(f(n))}{f(n)}=1+0=1$.
+Therefore, $g(n)=\Theta(f(n))$.
+\hfill$\blacksquare$
+\end{document}

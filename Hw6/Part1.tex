@@ -1,0 +1,180 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{titlesec}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{setspace}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{float}
+% \usepackage[tmargin=1in,bmargin=1in]{geometry}
+
+\newlength{\lmarginparwidth}\setlength{\lmarginparwidth}{1in}
+\newlength{\thinrulethickness}\setlength{\thinrulethickness}{.5pt}
+\newlength{\thickrulethickness}\setlength{\thickrulethickness}{5pt}
+
+\titleformat{\section}[block]
+    {\normalfont\large\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesection}}
+    {0pt}
+    {}
+
+\titleformat{\subsection}[block]
+    {\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesubsection}}
+    {0pt}
+    {}
+\titlespacing*{\section}{-\lmarginparwidth}{*3}{*2}
+\titlespacing*{\subsection}{-\lmarginparwidth}{3.25ex plus 1ex minus .2ex}{0pt} % 调整间距
+
+
+\renewcommand{\thesubsection}{\alph{subsection}.}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% \setstretch{1.2}
+
+\title{Homework 6}
+\author{Zeng Guan Yang}
+\date{\today}
+
+\begin{document}
+\maketitle
+\renewcommand{\thesection}{15.3-\arabic{section}}
+\setcounter{section}{5}
+\section{Ternary codewords Huffman’s algorithm}
+%Generalize Huffman’s algorithm to ternary codewords (i.e., codewords using the
+%symbols 0, 1, and 2), and prove that it yields optimal ternary codes.
+Suppose we have $n$ words $S = \{a_1, a_2, \ldots, a_n\}$ with frequencies $f_1, f_2, \ldots, f_n$.
+Since we want to construct a $k$-wordcode tree using Huffman’s algorithm completely,
+let $s$ be the number of first extracted words,
+$k$ will be the number of words extracted afterwards,
+$n$ should satisfy the following condition:
+\begin{equation*}
+    n=s+r*(k-1)
+\end{equation*}
+where $r$ is the number of times we need to extract after the first $s$ words.
+In ternary Huffman's algorithm, $k=3$, and we need to consider $s$ for different values of $n$.
+Easily, we can see that $s=2$ when $n \pmod 2=0$, $s=3$ when $n \pmod 2=1$ ($s$ should be close to $k$ but no more than $k$).
+Hence, we need to insert a dummy word with frequency $0$ when $n$ is even to ensure consistency with the binary Huffman algorithm.
+Therefore, ternary Huffman's algorithm can be described as follows:
+\begin{algorithm}[H]
+    \caption{Ternary Huffman’s Algorithm}
+    \label{alg:ternary_huffman}
+    \renewcommand{\algorithmicrequire}{ \textbf{Input:}}
+    \renewcommand{\algorithmicensure}{ \textbf{Output:}}
+    \begin{algorithmic}[1]
+        \Require $S=\{a_1, a_2, \ldots, a_n\}$ with frequencies $f_1, f_2, \ldots, f_n$
+        \Ensure Root node of the ternary Huffman tree
+        \Function{TernaryHuffman}{S}
+        \State $n=|S|$
+        \If{$n \pmod 2=0$}
+            \State Insert a dummy word with frequency $0$ into $S$
+        \EndIf  
+        \State $Q \gets$ a priority queue of $S$ sorted by frequencies
+        \While{$|Q| > 1$}
+            \State Allocate a new node $y$
+            \State $x_1 = \textsc{ExtractMin}(Q)$
+            \State $x_2 = \textsc{ExtractMin}(Q)$
+            \State $x_3 = \textsc{ExtractMin}(Q)$
+            \State $y.\textit{freq} = x_1.\textit{freq} + x_2.\textit{freq} + x_3.\textit{freq}$
+            \State $y.\textit{left} = x_1$
+            \State $y.\textit{mid} = x_2$
+            \State $y.\textit{right} = x_3$
+            \State Insert $y$ into $Q$
+        \EndWhile
+        \State \Return \textsc{ExtractMin}(Q) \Comment the root node
+    \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+Now we prove that the algorithm yields optimal ternary codes.
+\begin{lemma}
+    In the optimal ternary code, the three least frequent symbols are at the deepest level of the tree and are siblings.
+\end{lemma}
+\begin{proof}
+    Let $T$ be an optimal code tree. Assume the three least frequent symbols are not the deepest siblings in the tree. Let $x_1, x_2, x_3$ be the three least frequent symbols, and let $y_1, y_2, y_3$ be the deepest siblings in the tree.
+    If any of $y_i$ has a frequency higher than $x_j$, we can swap their positions. This will reduce the total weighted path length because we are placing a higher frequency symbol at a shallower level and a lower frequency symbol at a deeper level. This contradicts the optimality of $T$. 
+\end{proof}
+We prove the correctness of the algorithm by induction on the number of symbols $n$.
+\begin{proof}
+    
+    \textbf{Base Case:} For $n=1,2,3$, the algorithm trivially assigns a single codeword to the symbol, which is optimal.
+
+    \textbf{Inductive Step:} Assume the algorithm works for $n$ symbols. For $n+2$ symbols, let $s_1,s_2,s_3$ be the three least frequent symbols.
+    The algorithm merges these three symbols into a composite symbol $s'$ with frequency $f' = f_1 + f_2 + f_3$.
+    The remaining symbols are $S' = S \setminus \{s_1, s_2, s_3\} \cup \{s'\}$, and $|S'| = n$.
+
+    By the inductive hypothesis, the algorithm will yield an optimal tree for $S'$, which is denoted as $T'$.
+    Then we expand $T'$ to include $s_1, s_2, s_3$, which is denoted as $T$.
+    Suppose $T$ is not optimal. Then there exists an optimal tree $T^*$ for $S$.
+    Let $x_1, x_2, x_3$ be the three least frequent symbols in $T^*$.
+    According to the lemma, $x_1, x_2, x_3$ are at the deepest level of the tree and are siblings.
+    If $x_1, x_2, x_3$ are not $s_1, s_2, s_3$, we can swap their positions in $T^*$ to create a new tree $T'$.
+    This will reduce the total weighted path length because we are placing a higher frequency symbol at a shallower level and a lower frequency symbol at a deeper level. This contradicts the optimality of $T^*$.
+    Thus, $x_1, x_2, x_3$ must be $s_1, s_2, s_3$, and $T$ is optimal.
+
+    \textbf{Dummy Symbols:} Adding a dummy symbol (with zero frequency) ensures that the number of symbols is odd, allowing the merge process to proceed correctly.
+    The dummy symbol does not affect the expected code length as it contributes zero to the total cost.
+
+    Therefore, the algorithm yields an optimal ternary code for any number of symbols.
+\end{proof}
+
+\renewcommand{\thesection}{15-\arabic{section}}
+\setcounter{section}{1}
+\section{Scheduling to minimize average completion time}
+\subsection{Nonpreemptive scheduling}
+In order to minimize the average completion time, we can schedule the tasks in non-decreasing order of their processing times (Shortest Job First, SJF).
+Now we prove that this scheduling is optimal.
+
+For a set $S=\{a_1,a_2,\ldots,a_n\}$ of tasks with processing times $p_1,p_2,\ldots,p_n$, without loss of generality, we can assume that $p_1 \leq p_2 \leq \ldots \leq p_n$.
+If we schedule the tasks in non-decreasing order of their processing times, by denoting $C_i$ as the completion time of task $i$, we have:
+\begin{equation*}
+    C_i = \sum_{j=1}^{i} p_j
+\end{equation*}
+The average completion time is given by:
+\begin{equation*}
+    C=\frac{1}{n} \sum_{i=1}^{n} C_i = \frac{1}{n} \sum_{i=1}^{n} \sum_{j=1}^{i} p_j\\
+    = \frac{1}{n} \sum_{j=1}^{n} p_j (n-j+1)\\
+\end{equation*}
+If we swap two tasks $i$ and $j$ with $i<j$, the average completion time becomes:\\
+\[
+\begin{aligned}
+    C' &= \frac{1}{n} \sum_{i=1}^{n} C_i' \\
+    &= \frac{1}{n} \sum_{k=1}^{i-1} C_k + \frac{1}{n} \sum_{k=i}^{j} C_k' + \frac{1}{n} \sum_{k=j+1}^{n} C_k \\
+    &= \frac{1}{n} \sum_{k=1}^{i-1} C_k + \frac{1}{n} \sum_{k=i+1}^{j-1}(C_k - p_i + p_j) + C_i + \sum_{k=i+1}^{j}p_k + C_j-\sum_{k=i}^{j-1}p_k + \frac{1}{n} \sum_{k=j+1}^{n} C_k \\
+    &= \frac{1}{n} \sum_{k=1}^{n} C_k + (j-i)(p_j-p_i)\\
+    &= C + \frac{(j-i)(p_j-p_i)}{n}
+\end{aligned}
+\]
+Therefore, $C' > C$, and the average completion time is minimized when the tasks are scheduled in non-decreasing order of their processing times.
+Time complexity of this algorithm is $O(n \log n)$, which is the time needed to sort the tasks.
+
+\subsection{Preemptive scheduling}
+An optimal preemptive scheduling algorithm can be constructed based on the SJF algorithm.
+For each time unit, we can select the task with the shortest remaining processing time to execute (Shortest Remaining Processing Time, SRPT).
+
+At any time $t$, let $R_t$ be the set of tasks that have been released but not yet completed.
+If $R_t$ is empty, we can wait until the next task is released.
+If $R_t$ is not empty, process the task $i$ with the shortest remaining processing time in $R_t$.
+When a new task $j$ is released, we can compare its remaining processing time $r_j(t)$ with the remaining processing time $r_i(t)$ of the current task $i$.
+If $r_j(t) < r_i(t)$, we can preempt the current task $i$ and start processing task $j$. Otherwise, we continue processing task $i$ and insert task $j$ into the priority queue $R_t$.
+When a task is completed, remove it from $R_t$.
+Now we prove that this algorithm is optimal.
+
+Suppose there is an optimal schedule $S^*$ that does not follow the SRT algorithm.
+Then there exists a time $t$ when a task $a_j$ is being processed,
+but another available task $a_i$ has a shorter remaining processing time.
+According to the proof of the non-preemptive case, we can construct a new schedule $S'$ by swapping the tasks $a_i$ and $a_j$, which will reduce the average completion time.
+This contradicts the optimality of $S^*$.
+Thus, the SRPT algorithm is optimal for preemptive scheduling.
+
+The time complexity of SRPT algorithm is $O(n \log n)$ as each task is inserted into the priority queue once and removed once.
+
+\end{document}

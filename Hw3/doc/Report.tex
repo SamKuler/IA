@@ -1,0 +1,266 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{hyperref}
+
+\graphicspath{{./figures/}}
+\lstset{
+    language=Python,              % 设置语言为 Python
+    basicstyle=\ttfamily\small,   % 设置基本字体
+    keywordstyle=\color{blue},    % 关键词颜色
+    stringstyle=\color{red},      % 字符串颜色
+    commentstyle=\color{gray},    % 注释颜色
+    numbers=left,                 % 显示行号
+    numberstyle=\small\color{gray}, % 行号样式
+    frame=single,                 % 添加边框
+    breaklines=true,              % 自动换行
+    backgroundcolor=\color{gray!10}, % 设置背景颜色
+}
+
+\newcounter{problem}\setcounter{problem}{0}
+
+\newlength{\lmarginparwidth}\setlength{\lmarginparwidth}{1in}
+\newlength{\thinrulethickness}\setlength{\thinrulethickness}{.5pt}
+\newlength{\thickrulethickness}\setlength{\thickrulethickness}{5pt}
+\setlength{\parindent}{1em}
+\setlength{\labelsep}{1em}
+\setlength{\marginparsep}{-40pt}
+
+\ifnum\theproblem=0
+    \renewcommand{\thesection}{\arabic{section}}
+\else
+    \renewcommand{\thesection}{\theproblem-\arabic{section}}
+\fi
+\renewcommand{\thesubsection}{\alph{subsection}.}
+
+\titleformat{\section}[block]
+    {\normalfont\large\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesection}}
+    {0pt}
+    {}
+
+\titleformat{\subsection}[runin]
+    {\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesubsection}}
+    {0pt}
+    {}
+\titlespacing*{\section}{-\lmarginparwidth}{*3}{*2}
+\titlespacing*{\subsection}{-\lmarginparwidth}{3.25ex plus 1ex minus .2ex}{0pt} % 调整间距
+
+% \setstretch{1.2}
+
+\title{The Closest Point Pair Algorithms Analysis Report}
+\author{Zeng Guan Yang}
+\date{\today}
+
+\begin{document}
+\maketitle
+In this report, we analyze two different algorithms to solve the closest point pair problem.
+We define the problem as follows:
+\begin{quote}
+    Given a set of $n$ points in the plane, find the pair of points that are closest to each other.
+\end{quote}
+
+\section{Brute Force Algorithm}
+A natural way to solve the problem is to compare all possible pairs of points and find the pair with the smallest Euclidean distance.
+The brute force algorithm is shown in Algorithm \ref{alg:bf}. 
+\begin{algorithm}[H]
+    \caption{Brute Force Algorithm}
+    \label{alg:bf}
+    \renewcommand{\algorithmicrequire}{\textbf{Input:}}
+    \renewcommand{\algorithmicensure}{\textbf{Output:}}
+    \begin{algorithmic}[1]
+        \Require A set of $n$ points $P = \{p_1, p_2, \ldots, p_n\}$
+        \Ensure The closest pair of points $p, q$
+        \Function{BruteForceClosestPair}{$P$}
+            \State $d \gets \infty$
+            \For{$i = 1$ to $n$}
+                \For{$j = i+1$ to $n$}
+                    \State $d' \gets \Call{Distance}{p_i, p_j}$
+                    \If{$d' < d$}
+                        \State $d \gets d'$
+                        \State $p \gets p_i, q \gets p_j$
+                    \EndIf
+                \EndFor
+            \EndFor
+            \State \Return $p, q$
+        \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+As each point needs to be compared with all other points once, the time complexity is
+\[
+    T(n) = \sum_{i=1}^{n}(i-1)=\frac{n(n-1)}{2}=\Theta(n^2)
+\]
+
+\section{Divide and Conquer Algorithm}
+Considering the similarity between nearest pair problems and sorting problems, 
+that is, when confirming the overall order relationship through comparison,
+it is possible to obtain the overall order relationship based on the known partial relationship information,
+and there is no need to compare all the information.
+Therefore, considering the divide and conquer idea of merge sort,
+we can use a divide and conquer approach to solve this problem, which is based on the following observation:
+\begin{itemize}
+    \item If we divide the set of points into two equal halves, the closest pair of points can be in either half or span the two halves.
+    \item If the closest pair of points are in the same half, we can recursively find the closest pair in each half.
+    \item If the closest pair of points span the two halves, we can find it in $O(n)$ time.
+\end{itemize}
+The explanations are as follows:
+\par
+Suppose we have a set of points $P = \{p_1, p_2, \ldots, p_n\}$ and seperate them into two equal-sized sets $P_L$ and $P_R$ with the middle boundary $x = x_{\text{mid}}$.
+And let $d_L$ and $d_R$ be the smallest distance in the left and right halves respectively, which are obtained by recursion.
+Take the minimum of $d_L$ and $d_R$ as $d$.
+Now we need to consider the cross-boundary case.
+\par
+If the closest pair of points span the two halves, the distance between them must be less than $d$.
+Therefore, we only need to consider the points within a distance of $d$ from the middle boundary $x_{\text{mid}}$, which can be done in $O(n)$ time by traversal.
+\par
+Let $P_{\text{strip}}$ be the set of points within a distance of $d$ from $x_{\text{mid}}$, meaning that for each $p \in P_{\text{strip}}, |p.x-x_{\text{mid}}| < d$.
+To find the closest pair of points in $P_{\text{strip}}$, we can sort the points by their $y$-coordinates and compare each point with its neighbors within a distance of $d$.
+For each point $p_i \in P_{\text{strip}}$, we only need to compare those points within the rectangle $[p_i.x-d, p_i.x+d] \times [p_i.y, p_i.y+d]$.
+If we divide the rectangle into $[p_i.x,p_i.x+d]\times[p_i.y,p_i.y+d]$ and $[p_i.x-d,p_i.x]\times[p_i.y,p_i.y+d]$, as they are contained by $P_L$ and $P_R$ respectively, the distance between any two points in the two rectangles is greater than $d$.
+And if we continue to divide the left and right squares evenly into four small squares each, as the diagonal distance of the small square is $\frac{d}{\sqrt{2}} < d$, the number of points in the small square is less than 2,
+and thus the total number of points in the rectangle is at most 7 (excluding $p_i$). Therefore, the comparison of each point in $P_{\text{strip}}$ with its neighbors can be done in $O(1)$ time,
+meaning the overall time to find the closest pair of points in $P_{\text{strip}}$ is $O(n)$.
+Therefore, the time complexity satisfies the recurrence relation:
+\[
+    T(n) = 2T\left(\frac{n}{2}\right) + O(n) = O(n\log n)
+\]
+\par
+Sorting the points by their $x$-coordinates and $y$-coordinates respectively takes $O(n\log n)$ time.
+The overall time complexity of the divide and conquer algorithm is $O(n\log n)$.
+The algorithm is shown in Algorithm \ref{alg:dc}.
+\begin{algorithm}[H]
+    \caption{Divide and Conquer Algorithm}
+    \label{alg:dc}
+    \renewcommand{\algorithmicrequire}{\textbf{Input:}}
+    \renewcommand{\algorithmicensure}{\textbf{Output:}}
+    \begin{algorithmic}[1]
+    \Require An array of points $P = [p_1, p_2, \ldots, p_n]$
+    \Ensure The closest pair of points $p, q$
+    
+    \Function{ClosestPairDivideAndConquer}{$P$}
+        \State Sort $P$ by $x$-coordinate \Comment{Preprocessing step}
+        \State \Return \Call{ClosestPairRecursive}{$P, 0, |P|$}
+    \EndFunction
+    
+    \Function{ClosestPairRecursive}{$P, l, r$}
+        \If{$r - l \leq 3$}
+            \State \Return \Call{BruteForceClosestPair}{$P[l \dots r-1]$}
+        \EndIf
+        
+        \State $x_{\text{mid}} \gets \lfloor (l + r) / 2 \rfloor$
+        \State $p_l, q_l \gets \Call{ClosestPairRecursive}{P, l, x_{\text{mid}}}$
+        \State $p_r, q_r \gets \Call{ClosestPairRecursive}{P, x_{\text{mid}}, r}$
+        
+        \State $\delta \gets \min(\Call{Distance}{p_l, q_l}, \Call{Distance}{p_r, q_r})$
+        \State $result \gets$ pair corresponding to minimum $\delta$
+        
+        \State $P_{\text{strip}} \gets \{ p \in P[l \dots r-1] \mid |p.x - P[mid].x| < \delta \}$ \Comment{Candidate set}
+        \State Sort $P_{\text{strip}}$ by $y$-coordinate
+        
+        \For{$i \gets 0$ \textbf{to} $|P_{\text{strip}}|-1$}
+            \For{$j \gets i+1$; $P_{\text{strip}}[j].y - P_{\text{strip}}[i].y < \delta$; $j \gets j+1$}
+                \State $\delta_{curr} \gets \Call{Distance}{P_{\text{strip}}[i], P_{\text{strip}}[j]}$
+                \If{$\delta_{curr} < \delta$}
+                    \State $\delta \gets \delta_{curr}$
+                    \State $result \gets (P_{\text{strip}}[i], P_{\text{strip}}[j])$
+                \EndIf
+            \EndFor
+        \EndFor
+        
+        \State \Return $result$
+    \EndFunction
+    \end{algorithmic}
+\end{algorithm}
+
+\section{Comparison and Test Results}
+In summary, the time complexities are as follows:
+\begin{table}[H]
+    \centering
+    \begin{tabular}{cc}
+    \toprule
+    Algorithm & Time Complexity \\
+    \midrule
+    Brute Force & $O(n^2)$ \\
+    Divide and Conquer & $O(n\log n)$ \\
+    \bottomrule
+    \end{tabular}
+    \caption{Time complexities of the two algorithms}
+    \label{tab:time_complexity}
+\end{table}
+In this test, the brute force algorithm and the divide and conquer algorithm are implemented in C++,
+and the data generation and visualization are implemented in Python.
+\par
+To generate random points, we use the \texttt{numpy} library to generate uniformly distributed random numbers.
+The visualization is implemented using the \texttt{matplotlib} library.
+For further details of the implementation, please refer to the attached source code.
+\par
+The test results with are shown in the following figures.\footnote{The test command is \texttt{make run -- -as 1000 10000 1000 -as 10000 100000 10000 -a 125000 150000 175000 200000 -t 2}}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{result-bf.png}
+    \caption{Brute Force Algorithm Test Results}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{result-dc.png}
+    \caption{Divide and Conquer Algorithm Test Results}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{result-4.png}
+    \caption{Comparison of the Two Algorithms}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{cccc}
+    \toprule
+    Algorithm & $\alpha\cdot n^2$ & $\beta\cdot n\log n$ & $R^2$ \\
+    \midrule
+    Brute Force & $\alpha=3.6947\cdot10^{-5}$ & \null & $0.9325$ \\
+    Divide and Conquer & \null & $\beta=1.9340\cdot10^{-4}$ & $0.9459$ \\
+    \bottomrule
+    \end{tabular}
+    \caption{Fitted coefficients for the two algorithms}
+    \label{tab:fitted_coefficients}
+\end{table}
+As we can see from the test results, the divide and conquer algorithm is more efficient than the brute force algorithm.
+
+\newpage
+\section*{\makebox[\lmarginparwidth][l]{}\hfill \textsc{\Large References}\hfill}
+[1] OI Wiki. (n.d.). Nearest Points. Retrieved March 13, 2025, from https://oi-wiki.org/geometry/nearest-points/
+\section*{\makebox[\lmarginparwidth][l]{}\hfill \textsc{\Large Appendix}\hfill}
+\appendix
+\section{Test Environment}
+\begin{itemize}
+    \item OS: Ubuntu 24.04.2 LTS x86\_64
+    \item Kernel: 6.11.0-19-generic
+    \item CPU: 12th Gen Intel i7-12700H (20) @ 4.600GHz
+    \item RAM: 32GB
+    \item Editor: Visual Studio Code
+    \item Libraries:
+    \subitem Python: numpy, matplotlib, pandas, os, argparse, scipy
+    \subitem C++: chrono, algorithm, vector, filesystem, fstream, thread
+    \item Compiler:
+    \subitem g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0 with C++17
+    \subitem Python 3.12.9 with Conda 25.1.1
+\end{itemize}
+\section{Source Code}
+Please refer to the attached source code for the implementation details.
+
+
+\end{document}

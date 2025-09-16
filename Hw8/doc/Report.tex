@@ -1,0 +1,433 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{hyperref}
+\usepackage{tablefootnote}
+\usepackage[left=1.5in,right=1.5in,top=1in,bottom=1in]{geometry}
+
+\graphicspath{{./figures/}}
+
+\title{\bfseries String Matching Algorithms Analysis Report}
+\author{Zeng Guan Yang}
+\date{\today}
+
+\begin{document}
+\maketitle
+String matching is a fundamental problem in computer science, where we want to find occurrences of a pattern string within a text string.
+Navie ideas for string matching are often inefficient, especially for large texts and patterns.
+To improve the efficiency of string matching, several algorithms have been developed. 
+In this report, we analyze the performance of two common string matching algorithms: the Knuth-Morris-Pratt (KMP) algorithm and the Boyer--Moore (BM) algorithm.
+
+\section{Notation}
+In this report, we use the following notation:
+\begin{table}[H]
+\centering
+\begin{tabular}{cc}
+\toprule
+\textbf{Notation} & \textbf{Description} \\
+\midrule
+$T$ & The text string \\
+$P$ & The pattern string \\
+$n$ & The length of the text string $T$ \\
+$m$ & The length of the pattern string $P$ \\
+$\Sigma$ & The alphabet set \\
+$\Sigma^*$ & The set of all strings over the alphabet $\Sigma$ \\
+$T[i:j]$ & The substring of $T$ from index $i$ to index $j$ \\
+$T[i]$ & The character at index $i$ of the string $T$ \\
+$x\sqsubset y$ & $x$ is a prefix of $y$ \\
+$x\sqsupset y$ & $x$ is a suffix of $y$ \\
+\bottomrule
+\end{tabular}
+\caption{Notation used in the report}
+\end{table}
+And the starting index of each string is $1$.
+\section{Naive String Matching Algorithm}
+It is a straightforward approach to find all occurrences of a pattern string within a text string by checking each position in the text string to see if the pattern matches.
+It can be described as follows:
+\begin{algorithm}[H]
+\caption{Naive String Matching Algorithm}
+\begin{algorithmic}[1]
+\Procedure{NaiveStringMatching}{$T, P$}
+    \State $n=\text{length}(T)$
+    \State $m=\text{length}(P)$
+    \For{$s=0$ \textbf{to} $n-m$}
+        \If $P[1:m] == T[s+1:s+m]$
+            \State \textbf{print} $s+1$ \Comment{Found a match at index $s+1$}
+        \EndIf
+    \EndFor
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+This algorithm has a time complexity of $O(nm)$ in the worst case.
+This can happen when the pattern and text have many positions where they match, but the characters do not match at the end of the pattern.
+For example, if the pattern is "aab" and the text is "aaaaaaaaaa", the algorithm checks each position in the text, but fail at the last character, leading to $O(nm)$ comparisons.
+But one good thing is that it do not require any preprocessing time.
+
+\section{Knuth-Morris-Pratt (KMP) Algorithm}
+The KMP algorithm improves upon the naive approach by utilizing preprocessing to avoid unnecessary character comparisons. The key insight is that when a mismatch occurs, the pattern contains enough information to determine where the next match could begin, thus allowing to skip comparisons of previously matched characters.
+
+\subsection{Key Components}
+The algorithm maintains two key components:
+\begin{enumerate}
+    \item \textbf{Prefix Function ($\pi$)}: For pattern position $q$, $\pi[q]$ stores the length of the longest proper prefix of $P[1:q]$ that is also a suffix.
+    It helps determine the next state transitions when a mismatch occurs. By the following algorithm, we can compute the prefix function in $O(m)$ time:
+    \begin{algorithm}[H]
+    \caption{Compute Prefix Function}
+    \begin{algorithmic}[1]
+    \Procedure{ComputePrefixFunction}{$P$}
+    \State $m = \text{length}(P)$
+    \State $\pi[1] = 0$
+    \State $k = 0$
+    \For{$q=2$ \textbf{to} $m$}
+        \While{$k > 0$ and $P[k+1] \neq P[q]$}
+            \State $k = \pi[k]$
+        \EndWhile
+        \If{$P[k+1] == P[q]$}
+            \State $k = k+1$
+        \EndIf
+        \State $\pi[q] = k$
+    \EndFor
+    \State \Return $\pi$
+    \EndProcedure
+    \end{algorithmic}
+    \end{algorithm}
+
+    \item \textbf{Automaton}: Uses the prefix function to track the current state of partial matches.
+    In the algorithm, $q$ represents the number of matched characters. When a mismatch occurs, the prefix function allows to skip to the next possible match without rechecking all previous characters.
+\end{enumerate}
+
+\subsection{Algorithm Description}
+The KMP algorithm can be described as follows:
+\begin{algorithm}[H]
+\caption{KMP Algorithm}
+\begin{algorithmic}[1]
+\Procedure{KMP-Matcher}{$T, P$}
+    \State $n = \text{length}(T), m = \text{length}(P)$
+    \State $\pi = \Call{ComputePrefixFunction}{P}$
+    \State $q = 0$ \Comment{Number of matched characters}
+    \For{$i=1$ \textbf{to} $n$}
+        \While{$q > 0$ and $P[q+1] \neq T[i]$}
+            \State $q = \pi[q]$
+        \EndWhile
+        \If{$P[q+1] == T[i]$}
+            \State $q = q+1$
+        \EndIf
+        \If{$q == m$}
+            \State \textbf{print} $i - m + 1$ \Comment{Found a match at index $i - m + 1$}
+            \State $q = \pi[q]$
+        \EndIf
+    \EndFor
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Complexity Analysis}
+The prefix function computation takes $O(m)$ time.
+This is because $k\geq 0$ and $k>\pi[k]$.
+Therefore the total decrease of $k$ cannot exceed the total increase.
+As $k$ increase at most $m$ times, the total time complexity of computing prefix function is $O(m)$.
+The matching phase runs in $O(n)$ time through similar amortization.
+The overall time complexity is therefore $O(n + m)$, providing significant improvement over the naive algorithm.
+
+\section{Boyer--Moore (BM) Algorithm}
+The Boyer--Moore algorithm achieves efficiency through two heuristic rules that enable sublinear performance in practice: the \textit{Bad Character Rule} and the \textit{Good Suffix Rule}. The algorithm aligns the pattern with the text from right to left, allowing large skips when mismatches occur.
+
+\subsection{Key Heuristics}\label{sec:bm-heuristics}
+
+\begin{enumerate}
+  \item \textbf{Bad Character Rule}\\[2pt]
+        If the scan stops because $P[i]\neq T[s+i]$ ($P[i+1..m]=T[s+i+1..s+m]$
+        already matches), let
+        \[
+            \mathit{last}(c)=
+            \max\{k\mid 1\le k<i \land P[k]=c\}\cup\{0\}.
+        \]
+        The window is shifted by
+        $
+            \Delta_{\text{bc}}
+              =\max\bigl(1,\; i-\mathit{last}(T[s+i])\bigr)
+        $,
+        i.e.\ so that the mismatching text character
+        is aligned with its right-most earlier occurrence in $P$, or skipped
+        entirely if it does not appear.
+
+  \item \textbf{Good Suffix Rule}\\[2pt]
+        Let $\ell=m-i$ be the length of the already matched suffix
+        $P[i+1..m]$.  Two cases are distinguished.
+        \begin{enumerate}
+            \item If $P$ contains another occurrence of this suffix, i.e.\ there
+                is a $k<i$ with $P[k-\ell+1..k]=P[i+1..m]$, align that copy
+                ($\Delta_{\text{gs}}=k-i$).
+            \item Otherwise, align the longest proper suffix of
+                $P[i+1..m]$ that is also a prefix of $P$.  If no such
+                border exists, shift the pattern past the whole window
+                ($\Delta_{\text{gs}}=m$).
+        \end{enumerate}
+\end{enumerate}
+
+\subsection{Pre-processing Tables}\label{sec:bm-preprocess}
+
+Both heuristics are realised by two tables that are computed once from the
+pattern.
+
+\paragraph{Bad Character Table \texttt{bmBc}.}
+\[
+    \texttt{bmBc}[c] =
+    \begin{cases}
+       \text{largest }k\,(1\le k\le m)\text{ with }P[k]=c,& c\in P,\\
+       0,& c\notin P.
+    \end{cases}
+\]
+\begin{algorithm}[H]
+\caption{Compute Bad Character Table}
+\begin{algorithmic}[1]
+\Function{BadCharPreprocess}{$P$}
+  \State \texttt{bmBc}[$c$]$=0$ for $c\in\Sigma$
+  \For{$i=1$ \textbf{to} $m$}
+      \State \texttt{bmBc}[$P[i]$]$=i$
+  \EndFor
+  \State \Return \texttt{bmBc}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Good Suffix Table \texttt{bmGs}.}
+First compute the auxiliary array
+$\texttt{suff}[i]=$ length of the longest suffix of $P[1..i]$ that is
+also a suffix of $P[1..m]$.
+Then based on this, build the \texttt{bmGs} table.
+
+The auxiliary array $\texttt{suff}[i]$ stores, for every position
+$1\le i\le m$, the length of the longest suffix of $P[1..i]$
+that is also a suffix of the whole pattern $P[1..m]$.
+To fill it in $O(m)$ time the routine scans the pattern from right
+to left while maintaining two indices $f$ and $g$
+such that the substring $P[g+1..f]$ is the longest suffix
+ending at $f$ that is known to match the suffix of $P$.
+When the next position $i$ to be processed lies
+inside this window $\bigl(i>g\bigr)$ and the previously computed value
+$\texttt{suff}[i+m-f]$ is still small enough
+$\bigl(< i-g\bigr)$, it can be reused verbatim.
+Otherwise the window is ``reset'' to start at $i$
+($f=i$, $g=i$) and $g$ is extended leftwards
+while the characters $P[g]$ and $P[g+m-f]$ continue to match;
+the width of the new window, $f-g$, is recorded as $\texttt{suff}[i]$.
+
+Once $\texttt{suff}$ is available, the good-suffix shift table
+$\texttt{bmGs}$ is produced in three sweeps.
+\begin{enumerate}
+    \item Initialise every entry to $m$.
+    \item For each index $i$ with $\texttt{suff}[i]=i$
+    (i.e.\ $P[1..i]$ is both a proper prefix and a suffix of $P$),
+    fill all still-unset positions $j$ with the shift $m-i$,
+    because this is the minimum safe distance for any suffix of length $j$.
+    \item Finally, for every $i$ set
+    $\texttt{bmGs}[m-\texttt{suff}[i]]$ to $m-i$,
+    so that every ``good suffix'' obtains the tightest legal shift.
+\end{enumerate}
+
+The resulting $\texttt{bmGs}$ table therefore provides the
+largest possible rightward moves that never skip a potential match.
+\begin{algorithm}[H]
+\caption{Good Suffix Preprocess}
+\begin{algorithmic}[1]
+\Function{GoodSuffixPreprocess}{$P$}
+    \State $m=\text{length}(P)$
+    \State $\texttt{suff}[m]=m$
+    \State $g=m$, $f=m$
+    \For{$i=m-1$ \textbf{downto} $1$}
+    \If{$i > g$ \textbf{and} $\texttt{suff}[i+m-f] < i-g$}
+        \State $\texttt{suff}[i] = \texttt{suff}[i+m-f]$
+    \Else
+        \State $g=\min(g, i)$
+        \State $f=i$
+        \While{$g > 0$ \textbf{and} $P[g] == P[g+m-f]$}
+            \State $g=g-1$
+        \EndWhile
+        \State $\texttt{suff}[i] = f - g$
+    \EndIf
+    \EndFor
+    \State $\texttt{bmGs}[i]=m$ for $1\le i\le m$
+    \For{$i= m-1$ \textbf{downto} $1$}
+        \If{$\texttt{suff}[i]==i$}
+            \For{$j\gets1$ \textbf{to} $m-i$}
+                \If{$\texttt{bmGs}[j] == m$}
+                    \State $\texttt{bmGs}[j]=m-i$
+                \EndIf
+            \EndFor
+        \EndIf
+    \EndFor
+    \For{$i=1$ \textbf{to} $m-1$}
+        \State $\texttt{bmGs}[m-\texttt{suff}[i]]=m-i$
+    \EndFor
+    \State \Return $\texttt{bmGs}$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Algorithm Description}\label{sec:bm-algorithm}
+Applying the heuristics, we can describe the Boyer--Moore algorithm as follows:
+\begin{algorithm}[H]
+\caption{Boyer--Moore Matcher}
+\begin{algorithmic}[1]
+\Procedure{BM-Matcher}{$T,P$}
+    \State $n=\text{length}(T)$, $m=\text{length}(P)$
+    \State $\texttt{bmBc}=\Call{BadCharPreprocess}{P}$
+    \State $\texttt{bmGs}=\Call{GoodSuffixPreprocess}{P}$
+    \State $s=0$ \Comment{Shift of the pattern}
+    \While{$s\le n-m$}
+        \State $i= m$
+        \While{$i>0$ \textbf{and} $P[i]==T[s+i]$}
+            \State $i= i-1$
+        \EndWhile
+        \If{$i==0$}
+            \State \textbf{print} $s+1$ \Comment{Found a match at index $s+1$}
+            \State $s= s+\texttt{bmGs}[1]$
+        \Else
+            \State $\Delta_{\text{bc}}=
+                \max\bigl(1,\; i-\texttt{bmBc}[T[s+i]]\bigr)$
+            \State $s= s+\max\bigl(\texttt{bmGs}[i],\;\Delta_{\text{bc}}\bigr)$
+        \EndIf
+    \EndWhile
+\EndProcedure
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Correctness Sketch}\label{sec:bm-correctness}
+
+The selected shift is the larger of the two safe distances supplied by the
+heuristics.
+
+\begin{itemize}
+  \item \emph{Bad Character Safety.}  After shifting by
+        $\Delta_{\text{bc}}$, the mismatching character $T[s+i]$ either aligns
+        with its previous appearance in $P$ (which has already been checked)
+        or is outside the pattern window.  Therefore no valid match beginning
+        at the current window can be overlooked.
+  \item \emph{Good Suffix Safety.}  Shifting by $\Delta_{\text{gs}}$ guarantees
+        that the already matched suffix is aligned with its next possible
+        occurrence in $P$ or with a border of~$P$; any shorter shift would
+        duplicate work.
+\end{itemize}
+Because each heuristic is safe, taking their maximum is safe as well; hence
+every occurrence of $P$ in $T$ is eventually inspected and reported exactly
+once.
+
+\subsection{Complexity Analysis}\label{sec:bm-complexity}
+
+\paragraph{Pre-processing.}
+Bad-character: $O(m+|\Sigma|)$ \quad Good-suffix: $O(m)$
+\paragraph{Search Phase.}
+According to Cole\cite{doi:10.1137/S0097539791195543},
+when $|\Sigma|\geq m$, the algorithm performs roughly $3n$ comparisons and this bound is tight up to $O(n/m)$
+When $|\Sigma|<m$, in worst case, the algorithm takes $O(nm)$ time.
+
+
+\section{Comparison of Algorithms}
+In this section, we tested the performance of the three algorithms on different cases.
+
+\subsection{Random Genrated Strings}
+We generated random text strings and pattern strings of different lengths and characters.
+Here are the results of the tests:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{random1.png}
+    \caption{Performance of Naive(BF), KMP, and BM algorithms on random generated strings, with fixed pattern length of 20.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{random2.png}
+    \caption{Performance of Naive, KMP, and BM algorithms on random generated strings, with fixed text length of 100M.}
+\end{figure}
+We can see that at most times, the Boyer--Moore algorithm outperforms the KMP and the naive algorithm.
+This is because the BM skips more unnecessary comparisons by using the two heuristics rules, especially when the pattern and text are randomly generated.
+The naive algorithm is quick in these cases due to the property of random strings.
+Patterns would mismatch the text early, and the naive algorithm can skip most of the comparisons, reducing the time close to $O(n)$.
+
+Meanwhile, we can see that when the pattern length is too short, both the KMP and BM algorithms takes much longer because the shift is too small,
+leading the performance to be close to the naive algorithm. 
+\subsection{Artificial Case}
+We constructed a worst-case scenario with the text string ``aaaaaa...aa"(length 10M) and the pattern string(length 1000) ``aaa...aaab", ``baaaa...aaa", and ``aaaa...aaa".
+Here are the results of the tests:
+\begin{table}[H]
+    \centering
+    \begin{tabular}{cccc}
+        \toprule
+        \textbf{Algorithm} & \textbf{Pattern} & \textbf{Search Time (ms)} & \textbf{Whole Time (ms)} \\
+        \midrule
+        KMP & ``aaa...aaab" & 26.4423 & 26.4461 \\
+        BM & ``aaa...aaab" & 43.1396 & 43.1456 \\
+        BF & ``aaa...aaab" & 5792.43 & 5792.43 \\
+        \midrule
+        KMP & ``baa...aaaa" & 11.7073 & 11.708 \\
+        BM & ``baa...aaaa" & 4.96296 & 4.96995 \\
+        BF & ``baa...aaaa" & 11.8842 & 11.8844 \\
+        \midrule
+        KMP & ``aaa...aaaa" & 80.231 & 80.2321 \\
+        BM & ``aaa...aaaa" & 4024.94 & 4024.95 \\
+        BF & ``aaa...aaaa" & 5893.67 & 5893.67 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Performance of KMP, BM, BF algorithms on artificial worst-case scenario.}
+\end{table}
+When $b$ is at the end of the pattern,
+BF algorithm needs to check all the characters in the pattern but failed at the last character, which takes $O(nm)$ time.
+The KMP algorithm takes $O(n)$ time because $\forall 0\leq q<m-1, \pi[q]=q-1$.
+When mismatch happens at the last character, the pattern shifts by $1$ and only needs to check the new character.
+Also, the BM algorithm takes $O(n)$ time because the shift is also $1$.
+The time difference between KMP and BM might be due to the constant factors in the implementation.
+
+When $b$ is at the beginning of the pattern, for KMP and BF algorithm, the pattern mismatches at the first character and then shift, reducing the comparisons to $O(n)$.
+For the BM algorithm, it also takes $O(n)$ time because the shift is $m$ by the good suffix rule.
+However, it appears that it is better to shift the pattern all at once than one step at a time.
+We speculate that the difference in time is related to the final assembly code that is actually generated.
+
+When the pattern is all ``a", the naive algorithm takes $O(nm)$ time due the need of checking all the characters in the pattern at each position in the text.
+The KMP algorithm takes shorter time since $\pi[m]=m-1$ and the pattern shifts by $1$ and only needs to check the new character in the text.
+However, the BM algorithm take $O(nm)$ time because the bad character rule does not help and the good suffix rule shifts the pattern by only $1$.
+
+\subsection{Conclusion}
+In conclusion, the Boyer--Moore algorithm is generally the most efficient string matching algorithm among the three we analyzed.
+It outperforms the naive and KMP algorithms in most cases, especially when the pattern and text are randomly generated.
+However, in the worst-case scenario, the KMP algorithm behaves evenly and does not have the same extremes as the BM algorithm.
+Therefore, in some cases, it is more appropriate to choose the KMP algorithm.
+
+\newpage
+\appendix
+\section*{\centering\LARGE\textsc{\appendixname}}
+\section{Test Environment}
+\begin{itemize}
+    \item OS: Ubuntu 24.04.2 LTS x86\_64
+    \item CPU: 12th Gen Intel i7-12700H (20) @ 4.600GHz
+    \item RAM: 32GB
+    \item Editor: Visual Studio Code
+    \item Main Libraries:
+    \subitem Python: numpy, matplotlib, pandas, seaborn
+    \item Compiler:
+    \subitem g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+    \subitem Python 3.12.9 with Conda 25.3.1
+\end{itemize}
+\section{Source Code}
+Please refer to the attached source code for the implementation details.
+
+\newpage
+\renewcommand{\refname}{\centering\LARGE\textsc{References}}
+
+\bibliographystyle{ieeetr} % 使用 IEEE 风格
+\bibliography{Report.bib} % 加载 .bib 文件
+\end{document}

@@ -1,0 +1,74 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{titlesec}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{setspace}
+
+\newcounter{problem}\setcounter{problem}{0}
+
+\newlength{\lmarginparwidth}\setlength{\lmarginparwidth}{1in}
+\newlength{\thinrulethickness}\setlength{\thinrulethickness}{.5pt}
+\newlength{\thickrulethickness}\setlength{\thickrulethickness}{5pt}
+
+\ifnum\theproblem=0
+    \renewcommand{\thesection}{\arabic{section}}
+\else
+    \renewcommand{\thesection}{\theproblem-\arabic{section}}
+\fi
+\renewcommand{\thesubsection}{\alph{subsection}.}
+
+\titleformat{\section}[block]
+    {\normalfont\large\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesection}}
+    {0pt}
+    {}
+
+\titleformat{\subsection}[runin]
+    {\bfseries\itshape}
+    {\makebox[\lmarginparwidth][l]{\thesubsection}}
+    {0pt}
+    {}
+\titlespacing*{\section}{-\lmarginparwidth}{*3}{*2}
+\titlespacing*{\subsection}{-\lmarginparwidth}{3.25ex plus 1ex minus .2ex}{0pt} % 调整间距
+
+% \setstretch{1.2}
+
+\title{Homework 2}
+\author{Zeng Guan Yang}
+\date{\today}
+
+\begin{document}
+\maketitle
+\section{Solve the recurrence relation}
+\subsection{}
+$T(n) = 2T(n/4) + \sqrt{n}$\\
+Since $\log_b a = \log_4 2 = 1/2$, $f(n) = \sqrt{n}$, $n^{\log_b a} = n^{1/2} = \sqrt{n}$,
+we have $f(n)=\Theta(n^{log_b a})$.
+By the master theorem case 2, $T(n) = \Theta(n^{\log_b a}\lg n)=\Theta(\sqrt{n}\lg n)$.
+
+\subsection{}
+$T(n)=2T(\sqrt{n})+1$\\
+Let $m=\lg n$, then $n=2^m$, $T(2^m)=2T(2^{m/2})+1$.
+Let $S(m)=T(2^m)$, then $S(m)=2S(m/2)+1$.
+Here, $a=2$, $b=2$, $f(m)=1$, $m^{\log_b a}=m^{\log_2 2}=m$.
+Since $f(m)=1=O(m^{log_b a-\epsilon})$, where $\epsilon=1$, we have $S(m)=\Theta(m)$.
+Therefore, $T(n)=T(2^m)=S(m)=\Theta(m)=\Theta(\lg n)$.
+
+\subsection{}
+$n\cdot T(n)=(n-2)\cdot T(n-1)+2$\\
+When $n=2$, $T(2)=1$; when $n=3$, $T(3)=1$.
+Guess that $T(n)=1$ for all $n\geq 2$. Now we prove it by induction.\\
+Suppose $T(k)=1$ for all $k\leq n$, then for $n+1$, we have
+\begin{align*}
+    (n+1)\cdot T(n+1)&=(n-1)\cdot T(n)+2\\
+    &=n-1+2\\
+    &=n+1
+\end{align*}
+Therefore, $T(n+1)=1$.
+By induction, $T(n)=1$ for all $n\geq 2$, i.e., $T(n)=\Theta(1)$.
+
+\end{document}
